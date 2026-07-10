@@ -9,7 +9,8 @@
         <span class="pill">{{ p.delivery }} delivery</span>
         <h1 style="font-size:30px;margin:12px 0 6px">{{ p.name }}</h1>
         <div class="price" style="font-size:34px;margin:8px 0">{{ p.price|inr }} <small style="font-size:15px">≈{{ p.price|usd }}</small></div>
-        {% if p.desc %}<p style="color:var(--muted);margin:14px 0 22px">{{ p.desc }}</p>{% endif %}
+        {% if bot_url %}<a class="btn btn-buy" href="{{ bot_url }}" rel="nofollow">🛍 Buy Now on Telegram</a>{% endif %}
+        {% if p.desc %}<p style="color:var(--muted);margin:16px 0 22px">{{ p.desc }}</p>{% endif %}
         <ul style="list-style:none;color:var(--muted);margin-bottom:24px;display:grid;gap:8px">
           <li>⚡ {{ p.delivery }} delivery after payment</li>
           <li>✅ Genuine — warranty for the full term</li>

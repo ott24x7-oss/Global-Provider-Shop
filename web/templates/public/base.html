@@ -115,6 +115,8 @@
   .btn.ghost:hover{filter:none;border-color:color-mix(in srgb,var(--accent) 55%,var(--edge2))}
   .btn.ghost:active{box-shadow:var(--neu-in)}
   .btn.sm{padding:10px 18px;font-size:13.5px;border-radius:12px}
+  /* prominent buy CTA (product page, below the price) */
+  .btn-buy{display:flex;width:100%;max-width:360px;justify-content:center;margin:16px 0 6px;font-size:16px;padding:15px 26px}
 
   /* ═══════════════ TOGGLE — skeuomorphic theme switch ═══════════════ */
   .theme-toggle{position:relative;width:62px;height:32px;border-radius:999px;cursor:pointer;border:none;
@@ -191,15 +193,26 @@
 
   /* ═══════════════ CARDS / CONTAINERS — neumorphism ═══════════════ */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
-  .card{background:var(--surface);border-radius:var(--r);border:1px solid var(--edge);padding:16px;overflow:hidden;
+  .card{position:relative;isolation:isolate;background:var(--surface);border-radius:var(--r);border:1px solid var(--edge);padding:16px;overflow:hidden;
        display:flex;flex-direction:column;gap:11px;box-shadow:var(--neu-out);transition:transform .2s ease,box-shadow .2s ease}
   .card:hover{transform:translateY(-6px);box-shadow:12px 16px 34px var(--neu-dark),-10px -10px 26px var(--neu-light)}
   .card:hover .media img{transform:scale(1.05)}
-  /* Full-size e-commerce product image (full-bleed to card top) */
+  /* animated gradient border/glow that traces the card */
+  .card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1.5px;
+       background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 70%,transparent),transparent 30%,transparent 62%,color-mix(in srgb,var(--accent2) 70%,transparent));
+       background-size:220% 220%;animation:cardGrad 7s linear infinite;opacity:.35;transition:opacity .3s ease;
+       -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+       mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+  .card:hover::before{opacity:1}
+  @keyframes cardGrad{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+  /* Full-size e-commerce product image (full-bleed to card top) — animated gradient fallback */
   .card .media{position:relative;width:calc(100% + 32px);margin:-16px -16px 4px;aspect-ratio:1/1;overflow:hidden;
        border-radius:var(--r) var(--r) 0 0;display:grid;place-items:center;font-size:64px;
-       background:linear-gradient(135deg,var(--surface2),var(--surface));box-shadow:inset 0 -1px 0 var(--edge)}
-  .card .media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+       background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,var(--surface2)),var(--surface2) 45%,color-mix(in srgb,var(--accent2) 22%,var(--surface)));
+       background-size:200% 200%;animation:mediaShift 9s ease-in-out infinite;box-shadow:inset 0 -1px 0 var(--edge)}
+  @keyframes mediaShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .card .media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease;position:relative;z-index:1}
+  @media(prefers-reduced-motion:reduce){.card::before,.card .media{animation:none}}
   /* Legacy small icon thumb (kept for non-product cards) */
   .card .thumb{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:30px;overflow:hidden;
        background:var(--surface);box-shadow:var(--neu-in)}
@@ -288,7 +301,20 @@
   }
   /* ═══════════════ MOBILE — 2-up product grid (ecom style) ═══════════════ */
   @media(max-width:600px){
-    .wrap{padding:0 14px}
+    .wrap{padding:0 16px}
+    /* hero — tighter, full-width tap-friendly CTAs */
+    .hero{padding:52px 0 38px}
+    .hero .eyebrow{margin-bottom:16px}
+    .hero h1{margin-bottom:14px}
+    .hero p.sub{margin-bottom:26px}
+    .hero .cta{flex-direction:column;align-items:stretch;gap:12px}
+    .hero .cta .btn{width:100%;justify-content:center}
+    .badges{gap:10px;margin-top:32px}
+    .badges span{flex:1 1 44%;justify-content:center}
+    /* section headers with a trailing button (e.g. Featured / View all) */
+    section{padding:40px 0}
+    .sec-head{gap:10px}
+    .sec-head .btn{align-self:flex-start}
     .grid{grid-template-columns:repeat(2,1fr);gap:12px}
     .card{padding:10px;border-radius:16px;gap:8px}
     .card .media{width:calc(100% + 20px);margin:-10px -10px 3px;border-radius:16px 16px 0 0;font-size:44px}
