@@ -6,14 +6,14 @@
     <h1>{{ hero_title.split(' ')[:-2]|join(' ') }} <span class="g">{{ hero_title.split(' ')[-2:]|join(' ') }}</span></h1>
     <p class="sub">{{ hero_sub }}</p>
     <div class="cta">
-      <a class="btn" href="/products">Browse Products</a>
+      <a class="btn" href="/products">Browse Products →</a>
       {% if bot_url %}<a class="btn ghost" href="{{ bot_url }}" rel="nofollow">🛍 Shop on Telegram</a>{% endif %}
     </div>
-    <div class="badges">
-      <span>⚡ Instant delivery</span>
-      <span>✅ Genuine accounts</span>
-      <span>🛡️ Warranty included</span>
-      <span>💬 24×7 support</span>
+    <div class="stats">
+      <div class="st"><b>{{ total }}+</b><span>Products in stock</span></div>
+      <div class="st"><b>~60s</b><span>Avg delivery</span></div>
+      <div class="st"><b>24×7</b><span>Human support</span></div>
+      <div class="st"><b>⚡</b><span>Instant delivery</span></div>
     </div>
   </div>
 </section>
