@@ -159,7 +159,15 @@ def webapp_index():
                 _HTML_CACHE = f.read()
         except Exception:
             _HTML_CACHE = "<h3>Shop app not found.</h3>"
-    return Response(_HTML_CACHE, content_type="text/html; charset=utf-8",
+    # Inject the current Mini App logo (cache-busted by its version) into the splash,
+    # so it shows the uploaded brand logo immediately — not a stale CDN-cached fallback.
+    logo_fn = (db.get_setting("brand_logo") or "").strip()
+    if logo_fn:
+        logo_url = "/webapp/api/brand/logo?v=" + str(db.get_setting("brand_logo_v") or "1")
+    else:
+        logo_url = "/static/logo.png?v=2"
+    html = _HTML_CACHE.replace("__BRAND_LOGO__", logo_url)
+    return Response(html, content_type="text/html; charset=utf-8",
                     headers={"Cache-Control": "no-store"})
 
 def _safe_api_payload(error=None):

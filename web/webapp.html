@@ -535,7 +535,7 @@
   <div id="splash" aria-hidden="true">
     <div class="sp-inner">
       <div class="sp-logo">
-        <img src="/webapp/api/brand/logo" data-fb="/static/logo.png?v=1" alt="" decoding="async" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
+        <img src="__BRAND_LOGO__" data-fb="/static/logo.png?v=2" alt="" decoding="async" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
         <span class="sp-word" style="display:none">Global Provider Shop</span>
       </div>
       <div class="sp-bar"><i></i></div>
@@ -722,7 +722,7 @@
     var t=$('topbar'); if(!t) return;
     t.innerHTML =
       '<button class="tb-logo" data-go="home" aria-label="Home">'
-        +'<img class="tb-logoimg" style="height:34px;width:auto;max-width:170px;object-fit:contain;display:block" src="'+esc(BRAND.logo||'/static/logo.png?v=1')+'" alt="'+esc(BRAND.name||'Shop')+'" onerror="this.onerror=null;this.src=\'/static/logo.png?v=1\'">'
+        +'<img class="tb-logoimg" style="height:34px;width:auto;max-width:170px;object-fit:contain;display:block" src="'+esc(BRAND.logo||'/static/logo.png?v=2')+'" alt="'+esc(BRAND.name||'Shop')+'" onerror="this.onerror=null;this.src=\'/static/logo.png?v=2\'">'
       +'</button>'
       +'<div class="tb-sp"></div>'
       +'<button class="tb-wal" data-go="wallet" aria-label="Wallet">'+svg('wallet')+'<span>'+inr(balance())+'</span></button>'
