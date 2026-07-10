@@ -71,6 +71,13 @@ def enabled(name: str) -> bool:
     return get_setting(name).lower() in {"1", "true", "yes", "on", "enabled"}
 
 
+# Money / user-activity events are PRIVATE: admins are notified by direct DM
+# (see payment.py and user_panel.py), and they must NEVER be posted to the public
+# updates channel/group. Only product events (new stock, restock, price changes)
+# are posted publicly. This is enforced regardless of the legacy per-type toggles.
+ADMIN_ONLY_POST_TYPES = {"purchase", "deposit", "manual_balance", "referral"}
+
+
 def _targets() -> list[str]:
     targets = []
     for key in ("updates_channel_id", "updates_channel_username", "updates_group_id"):
@@ -178,15 +185,13 @@ def _generic_message(post_type: str, payload: dict[str, Any]) -> str:
 
 
 async def sendUpdatePost(bot, post_type: str, payload: dict[str, Any]) -> int:
+    # Deposit / purchase / balance / referral are private — admins get a direct DM;
+    # they are never posted to the public channel.
+    if post_type in ADMIN_ONLY_POST_TYPES:
+        return 0
     if post_type in {"new_stock", "restock"} and not enabled("enable_auto_stock_posts"):
         return 0
     if post_type == "price_update" and not enabled("enable_price_update_posts"):
-        return 0
-    if post_type == "purchase" and not enabled("enable_purchase_proof_posts"):
-        return 0
-    if post_type in {"deposit", "manual_balance"} and not enabled("enable_deposit_posts"):
-        return 0
-    if post_type == "referral" and not enabled("enable_referral_posts"):
         return 0
     product = payload.get("product") or {}
     if post_type in {"new_stock", "restock", "price_update"}:
@@ -331,15 +336,13 @@ def test_channel_post():
 
 
 def sendUpdatePostRaw(post_type: str, payload: dict[str, Any]) -> int:
+    # Deposit / purchase / balance / referral are private — admins get a direct DM;
+    # they are never posted to the public channel.
+    if post_type in ADMIN_ONLY_POST_TYPES:
+        return 0
     if post_type in {"new_stock", "restock"} and not enabled("enable_auto_stock_posts"):
         return 0
     if post_type == "price_update" and not enabled("enable_price_update_posts"):
-        return 0
-    if post_type == "purchase" and not enabled("enable_purchase_proof_posts"):
-        return 0
-    if post_type in {"deposit", "manual_balance"} and not enabled("enable_deposit_posts"):
-        return 0
-    if post_type == "referral" and not enabled("enable_referral_posts"):
         return 0
     product = payload.get("product") or {}
     if post_type in {"new_stock", "restock", "price_update"}:
@@ -572,6 +575,9 @@ def _fake_purchase_message(product: dict) -> str:
 def post_fake_purchase_now(force: bool = False) -> int:
     """Post one fake-purchase social-proof message. Scheduled hourly; self-gates by
     interval + IST window. force=True bypasses gates (web preview, channel only)."""
+    # Policy: the public channel shows products only — no purchase content (real or
+    # simulated). Remove this guard to re-enable social-proof posting.
+    return 0
     if not force and not _fake_due("enable_fake_purchase", "fake_purchase_interval_hours", "fake_purchase_last_ts"):
         return 0
     pool = _fake_purchase_pool()
@@ -629,6 +635,9 @@ def post_fake_deposit_now(force: bool = False) -> int:
     """Post one fake-deposit message that mirrors the real "New Deposit!" channel post
     (no inline button). Scheduled hourly; self-gates by interval + IST window.
     force=True bypasses the gates (web preview)."""
+    # Policy: the public channel shows products only — no deposit content (real or
+    # simulated). Remove this guard to re-enable social-proof posting.
+    return 0
     if not force and not _fake_due("enable_fake_deposit", "fake_deposit_interval_hours", "fake_deposit_last_ts"):
         return 0
     text = _fake_deposit_message()
