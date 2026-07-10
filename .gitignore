@@ -18,3 +18,4 @@ railway_final/stock/*.txt
 
 .venv/
 .venv_test/
+.claude/

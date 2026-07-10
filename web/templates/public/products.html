@@ -3,17 +3,30 @@
 <section>
   <div class="wrap">
     <div class="breadcrumb"><a href="/">Home</a> / Products{% if active_cat %} / {{ products[0].category_name if products else active_cat }}{% endif %}</div>
-    <div class="sec-head"><div><h2>{{ page_title }}</h2><p>{{ products|length }} product{{ '' if products|length==1 else 's' }} available</p></div></div>
+    <div class="sec-head"><div><h2>{{ page_title }}</h2><p><span id="shownCount">{{ products|length }}</span> product{{ '' if products|length==1 else 's' }} available</p></div></div>
+
     <div class="chips">
       <a class="chip {{ 'active' if not active_cat }}" href="/products">All</a>
       {% for c in nav_cats %}
       <a class="chip {{ 'active' if active_cat==c.key }}" href="/products?cat={{ c.key }}">{{ c.emoji }} {{ c.name }}</a>
       {% endfor %}
     </div>
+
     {% if products %}
-    <div class="grid">
+    {% set prices = products|map(attribute='price')|list %}
+    <div class="glass-bar" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:28px">
+      <input class="field" id="q" type="search" placeholder="🔍  Search products…" oninput="filterProducts()" style="flex:1;min-width:200px">
+      <div style="flex:1;min-width:220px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px">
+          <span>Max price</span><span>≤ ₹<b id="priceOut">{{ prices|max }}</b></span>
+        </div>
+        <input class="range" id="priceRange" type="range" min="{{ prices|min }}" max="{{ prices|max }}" value="{{ prices|max }}" step="1" oninput="filterProducts()">
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
       {% for p in products %}
-      <a class="card" href="/product/{{ p.id }}/{{ p.slug }}">
+      <a class="card prod" data-name="{{ p.name|lower }}" data-price="{{ p.price }}" href="/product/{{ p.id }}/{{ p.slug }}">
         <div class="thumb">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy" width="52" height="52">{% else %}{{ p.emoji }}{% endif %}</div>
         <span class="cat">{{ p.category_name }}</span>
         <h3>{{ p.name }}</h3>
@@ -22,9 +35,25 @@
       </a>
       {% endfor %}
     </div>
+    <p id="noMatch" style="display:none;color:var(--muted);text-align:center;padding:30px">No products match your filters.</p>
     {% else %}
     <p style="color:var(--muted)">No products in this category yet. <a href="/products" style="color:var(--accent)">See all products →</a></p>
     {% endif %}
   </div>
 </section>
+
+<script>
+function filterProducts(){
+  var q=(document.getElementById('q').value||'').toLowerCase().trim();
+  var max=parseInt(document.getElementById('priceRange').value,10);
+  document.getElementById('priceOut').textContent=max.toLocaleString('en-IN');
+  var shown=0, cards=document.querySelectorAll('#grid .prod');
+  cards.forEach(function(c){
+    var ok=(c.dataset.name.indexOf(q)>-1)&&(parseInt(c.dataset.price,10)<=max);
+    c.style.display=ok?'':'none'; if(ok)shown++;
+  });
+  document.getElementById('shownCount').textContent=shown;
+  document.getElementById('noMatch').style.display=shown?'none':'block';
+}
+</script>
 {% endblock %}
