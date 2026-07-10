@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>Store overview</h2>
+    <p>Live queues, stock health, users, and revenue in one place.</p>
+  </div>
+  <div class="toolbar">
+    <a href="/admin/orders?status=pending" class="btn btn-ghost btn-sm"><i class="fa fa-clock"></i> Pending orders</a>
+    <a href="/admin/payments?status=pending" class="btn btn-primary btn-sm"><i class="fa fa-check"></i> Review payments</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card {% if stats.pending > 0 %}danger{% else %}primary{% endif %}">
+    <div class="label">Pending orders</div>
+    <div class="value">{{ stats.pending }}</div>
+    <div class="sub">{{ stats.processing }} processing, {{ stats.delivered }} delivered</div>
+  </div>
+  <div class="stat-card {% if stats.pay_pending > 0 %}warn{% else %}primary{% endif %}">
+    <div class="label">Pending payments</div>
+    <div class="value">{{ stats.pay_pending }}</div>
+    <div class="sub">Needs approval or rejection</div>
+  </div>
+  <div class="stat-card primary">
+    <div class="label">Today revenue</div>
+    <div class="value">{{ fmt_inr(stats.today_revenue) }}</div>
+    <div class="sub">{{ stats.today_orders }} orders today</div>
+  </div>
+  <div class="stat-card info">
+    <div class="label">Total revenue</div>
+    <div class="value">{{ fmt_inr(stats.revenue) }}</div>
+    <div class="sub">Delivered orders only</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="label">Customers</div>
+    <div class="value">{{ stats.users }}</div>
+    <div class="sub">{{ stats.resellers }} API users, {{ stats.banned_users }} banned</div>
+  </div>
+  <div class="stat-card {% if stock_summary.out > 0 %}danger{% elif stock_summary.low > 0 %}warn{% else %}primary{% endif %}">
+    <div class="label">Stock alerts</div>
+    <div class="value">{{ stock_summary.out + stock_summary.low }}</div>
+    <div class="sub">{{ stock_summary.out }} out, {{ stock_summary.low }} low</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Quick actions</div>
+  <div class="quick-grid">
+    <a href="/admin/products" class="quick-card"><i class="fa fa-box"></i><div><strong>Manage products</strong><span>Add products, prices, stock, and categories</span></div></a>
+    <a href="/admin/orders?status=pending" class="quick-card"><i class="fa fa-truck-fast"></i><div><strong>Deliver orders</strong><span>Open all orders waiting for delivery</span></div></a>
+    <a href="/admin/payments?status=pending" class="quick-card"><i class="fa fa-indian-rupee-sign"></i><div><strong>Approve payments</strong><span>Verify UTR/top-up requests</span></div></a>
+    <a href="/admin/resellers" class="quick-card"><i class="fa fa-code"></i><div><strong>API Control</strong><span>Approve API users, manage tokens, products, and balances</span></div></a>
+    <a href="/admin/users" class="quick-card"><i class="fa fa-wallet"></i><div><strong>Manage wallets</strong><span>Adjust credits, ban users, review history</span></div></a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Pending payments ({{ pending_payments|length }})</div>
+    {% if pending_payments %}
+    <div class="table-wrap">
+      <table>
+        <tr><th>ID</th><th>User</th><th>Credits</th><th>Txn</th><th>Action</th></tr>
+        {% for p in pending_payments %}
+        <tr>
+          <td class="mono">#{{ p.id }}</td>
+          <td>{{ p.first_name or p.user_id }}<br><span class="text-muted">@{{ p.username or '-' }}</span></td>
+          <td><strong>{{ p.amount_credits }}</strong></td>
+          <td class="mono">{{ p.utr or '-' }}</td>
+          <td>
+            <form method="POST" action="/admin/payments/{{ p.id }}/approve" style="display:inline">
+              <button class="btn btn-primary btn-xs">Approve</button>
+            </form>
+            <form method="POST" action="/admin/payments/{{ p.id }}/reject" style="display:inline">
+              <button class="btn btn-danger btn-xs" onclick="return confirm('Reject payment #{{ p.id }}?')">Reject</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No pending payments.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recent orders</div>
+    {% if recent_orders %}
+    <div class="table-wrap">
+      <table>
+        <tr><th>ID</th><th>Product</th><th>Status</th><th>Amount</th></tr>
+        {% for o in recent_orders %}
+        <tr>
+          <td><a href="/admin/orders/{{ o.id }}" class="mono" style="color:var(--accent)">#{{ o.id }}</a></td>
+          <td>{{ o.product_name[:32] }}</td>
+          <td>
+            {% if o.status == 'delivered' %}<span class="badge badge-green">Delivered</span>
+            {% elif o.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+            {% elif o.status == 'cancelled' %}<span class="badge badge-red">Cancelled</span>
+            {% else %}<span class="badge badge-gray">{{ o.status }}</span>{% endif %}
+          </td>
+          <td>{{ fmt_inr(o.credits_used) }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No orders yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Top products</div>
+    {% if top_products %}
+    <div class="table-wrap">
+      <table>
+        <tr><th>Product</th><th>Orders</th><th>Qty</th><th>Revenue</th></tr>
+        {% for p in top_products %}
+        <tr>
+          <td>{{ p.product_name[:42] }}</td>
+          <td>{{ p.orders }}</td>
+          <td>{{ p.qty }}</td>
+          <td>{{ fmt_inr(p.revenue) }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No delivered product data yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">New users</div>
+    {% if recent_users %}
+    <div class="table-wrap">
+      <table>
+        <tr><th>User</th><th>Balance</th><th>Status</th><th>Joined</th></tr>
+        {% for u in recent_users %}
+        <tr>
+          <td><a href="/admin/users/{{ u.user_id }}" style="color:var(--accent)">{{ u.first_name or u.user_id }}</a><br><span class="text-muted">@{{ u.username or '-' }}</span></td>
+          <td>{{ fmt_inr(u.credits) }}</td>
+          <td>{% if u.banned %}<span class="badge badge-red">Banned</span>{% else %}<span class="badge badge-green">Active</span>{% endif %}</td>
+          <td class="text-muted">{{ u.joined_at[:10] if u.joined_at else '-' }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No users yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if low_stock %}
+<div class="card">
+  <div class="card-title">Stock alerts ({{ low_stock|length }})</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Product</th><th>Stock</th><th>Delivery</th><th>Action</th></tr>
+      {% for p in low_stock %}
+      <tr>
+        <td>{{ p.emoji }} {{ p.name }}</td>
+        <td>
+          {% if p.stock == 0 %}<span class="badge badge-red">Out of stock</span>
+          {% else %}<span class="badge badge-yellow">{{ p.stock }} left</span>{% endif %}
+        </td>
+        <td><span class="badge badge-blue">Auto</span></td>
+        <td><a href="/admin/products/{{ p.id }}" class="btn btn-ghost btn-xs">Add stock</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Gmail API - Admin{% endblock %}
+{% block page_title %}Gmail API{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>Gmail auto-verification</h2>
+    <p>Connect a Gmail inbox once. The bot then reads incoming UPI / PayPal / USDT payment
+       emails via the Gmail API and approves matching orders automatically — no app password needed.</p>
+  </div>
+</div>
+
+<!-- Connection status -->
+<div class="card">
+  <div class="card-title">Status</div>
+  {% if g.connected %}
+    <p style="font-size:15px;margin-bottom:14px">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:8px"></span>
+      Connected as <b>{{ g.email or "your Gmail" }}</b>
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <form method="POST" action="/admin/gmail/test" style="display:inline">
+        <button class="btn btn-ghost btn-sm"><i class="fa fa-plug-circle-check"></i> Test connection</button>
+      </form>
+      <form method="POST" action="/admin/gmail/disconnect" style="display:inline"
+            onsubmit="return confirm('Disconnect Gmail? Payment auto-verify via the Gmail API will stop.');">
+        <button class="btn btn-ghost btn-sm" style="color:#f87171"><i class="fa fa-link-slash"></i> Disconnect</button>
+      </form>
+    </div>
+  {% else %}
+    <p style="font-size:15px;margin-bottom:14px">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#9aa4b8;margin-right:8px"></span>
+      Not connected.
+    </p>
+    {% if g.has_client %}
+      <a href="/admin/gmail/connect" class="btn btn-primary"><i class="fa fa-google"></i> Connect Gmail</a>
+    {% else %}
+      <p class="text-muted" style="font-size:13px">Complete the one-time Google setup below, then the Connect button appears here.</p>
+    {% endif %}
+  {% endif %}
+</div>
+
+<!-- Step 1: one-time Google Cloud setup -->
+<div class="card">
+  <div class="card-title">Step 1 · One-time Google setup</div>
+  <ol style="margin:0 0 6px 18px;line-height:1.9;font-size:14px">
+    <li>Open <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a> → create (or pick) a project.</li>
+    <li><b>APIs &amp; Services → Library</b> → search <b>Gmail API</b> → <b>Enable</b>.</li>
+    <li><b>APIs &amp; Services → OAuth consent screen</b> → User type <b>External</b> → fill app name + your email →
+        under <b>Test users</b> add the Gmail address you'll connect.</li>
+    <li><b>APIs &amp; Services → Credentials → Create Credentials → OAuth client ID</b> →
+        Application type <b>Web application</b>.</li>
+    <li>Under <b>Authorized redirect URIs</b> add exactly this and Save:</li>
+  </ol>
+  <div class="form-group" style="margin-top:8px">
+    <input type="text" readonly value="{{ g.redirect_uri }}" onclick="this.select()"
+           style="font-family:monospace;font-size:13px">
+    <div class="text-muted" style="font-size:12px;margin-top:5px">Click to select, then copy. Must match character-for-character.</div>
+  </div>
+</div>
+
+<!-- Step 2: paste client id/secret -->
+<div class="card">
+  <div class="card-title">Step 2 · Paste your OAuth client</div>
+  <form method="POST" action="/admin/gmail/save">
+    <div class="form-group">
+      <label>Client ID</label>
+      <input name="client_id" value="{{ g.client_id }}" placeholder="1234567890-abc123.apps.googleusercontent.com" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Client Secret</label>
+      <input name="client_secret" type="password"
+             placeholder="{% if g.has_secret %}•••••••• (saved — leave blank to keep){% else %}GOCSPX-…{% endif %}" autocomplete="off">
+    </div>
+    <button class="btn btn-primary"><i class="fa fa-save"></i> Save client</button>
+  </form>
+</div>
+
+<!-- Step 3 -->
+<div class="card">
+  <div class="card-title">Step 3 · Connect &amp; go</div>
+  <p style="font-size:14px;margin-bottom:12px">
+    Click Connect Gmail, sign in with the inbox that receives your payment emails, and allow read-only access.
+    That's it — matching payments approve themselves.
+  </p>
+  {% if g.has_client %}
+    <a href="/admin/gmail/connect" class="btn btn-primary"><i class="fa fa-google"></i> Connect Gmail</a>
+  {% else %}
+    <button class="btn btn-primary" disabled title="Save your OAuth client first"><i class="fa fa-google"></i> Connect Gmail</button>
+  {% endif %}
+  <p class="text-muted" style="font-size:12px;margin-top:12px">
+    This inbox is used alongside any IMAP app-password inboxes you've set. Read-only Gmail access; revoke anytime here or in your Google account.
+  </p>
+</div>
+
+{% endblock %}

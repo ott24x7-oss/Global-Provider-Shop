@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Categories — Global Provider Shop Admin{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block content %}
+
+<div class="grid-2">
+<div class="card">
+  <div class="card-title">➕ Add New Category</div>
+  <form method="POST" action="/admin/categories/add">
+    <div style="display:flex; gap:8px">
+      <div class="form-group" style="width:80px">
+        <label>Emoji</label><input type="text" name="emoji" value="📦" maxlength="4">
+      </div>
+      <div class="form-group" style="width:120px">
+        <label>Key (short)</label><input type="text" name="key" placeholder="vpn" pattern="[a-z0-9_]+" required>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>Display Name</label><input type="text" name="name" placeholder="VPN & Security" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">➕ Create Category</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">ℹ️ Info</div>
+  <p class="text-muted" style="font-size:13px; line-height:1.6">
+    Built-in categories cannot be deleted but can be renamed.<br>
+    Custom categories can be deleted — products move to "Other".
+  </p>
+</div>
+</div>
+
+<div class="card">
+  <div class="card-title">All Categories ({{ categories|length }})</div>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Emoji</th><th>Name</th><th>Key</th><th>Products</th><th>Action</th></tr>
+    {% for k,v in categories.items() %}
+    <tr>
+      <td style="font-size:24px">{{ v.emoji }}</td>
+      <td><strong>{{ v.name }}</strong></td>
+      <td class="mono" style="font-size:12px; color:var(--muted)">{{ k }}</td>
+      <td>{{ cat_counts.get(k, 0) }} products</td>
+      <td>
+        <button onclick="showRename('{{ k }}', '{{ v.name }}', '{{ v.emoji }}')" class="btn btn-ghost btn-xs">✏️ Rename</button>
+        {% if v.get('custom') %}
+        <form method="POST" action="/admin/categories/{{ k }}/delete" style="display:inline">
+          <button class="btn btn-danger btn-xs" onclick="return confirm('Delete category {{ v.name }}? Products moved to Other.')">🗑️ Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div id="rename-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:999; align-items:center; justify-content:center">
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; width:400px">
+    <h3 style="margin-bottom:16px">✏️ Rename Category</h3>
+    <form method="POST" id="rename-form">
+      <div style="display:flex; gap:8px">
+        <div class="form-group" style="width:80px"><label>Emoji</label><input type="text" name="emoji" id="rename-emoji" maxlength="4"></div>
+        <div class="form-group" style="flex:1"><label>Name</label><input type="text" name="name" id="rename-name" required></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" onclick="hideRename()" class="btn btn-ghost">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function showRename(key, name, emoji) {
+  document.getElementById("rename-name").value  = name;
+  document.getElementById("rename-emoji").value = emoji;
+  document.getElementById("rename-form").action = "/admin/categories/" + key + "/rename";
+  const m = document.getElementById("rename-modal");
+  m.style.display = "flex";
+}
+function hideRename() { document.getElementById("rename-modal").style.display = "none"; }
+</script>
+{% endblock %}

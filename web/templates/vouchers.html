@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Coupons - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Coupons{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div><h2>Create coupon</h2><p>Generate wallet-credit coupon codes users can redeem in the bot.</p></div>
+</div>
+
+<div class="card">
+  <form method="POST" action="/admin/vouchers">
+    <div class="grid-3">
+      <div class="form-group"><label>Credits / INR value</label><input type="number" name="credits" min="1" required></div>
+      <div class="form-group" style="grid-column:span 2"><label>Custom code optional</label><input name="code" placeholder="Leave blank to auto-generate"></div>
+    </div>
+    <button class="btn btn-primary"><i class="fa fa-ticket"></i> Create coupon</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Coupons</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Code</th><th>Credits</th><th>Status</th><th>Used By</th><th>Created</th><th>Action</th></tr>
+      {% for v in vouchers %}
+      <tr>
+        <td class="mono"><strong>{{ v.code }}</strong></td>
+        <td>{{ fmt_inr(v.credits) }}</td>
+        <td>{% if v.used %}<span class="badge badge-gray">Used</span>{% else %}<span class="badge badge-green">Unused</span>{% endif %}</td>
+        <td>{{ v.first_name or v.used_by or '-' }}</td>
+        <td class="text-muted">{{ v.created_at[:16] if v.created_at else '-' }}</td>
+        <td>
+          {% if not v.used %}
+          <form method="POST" action="/admin/vouchers/{{ v.id }}/delete"><button class="btn btn-danger btn-xs">Delete</button></form>
+          {% else %}<span class="text-muted">Locked</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-muted">No coupons yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+{% endblock %}

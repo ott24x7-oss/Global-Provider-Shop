@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Payment Methods - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Payment Methods{% endblock %}
+{% block content %}
+{% set PM_TYPES = [
+  {'v':'upi_id','l':'UPI ID — GPay / PhonePe / Paytm (in-app auto)'},
+  {'v':'upi_qr','l':'UPI QR Code (in-app auto)'},
+  {'v':'usdt_bep20','l':'USDT BEP20 (in-app auto)'},
+  {'v':'usdt_trc20','l':'USDT TRC20 (in-app auto)'},
+  {'v':'binance','l':'Binance ID (in-app auto)'},
+  {'v':'paypal','l':'PayPal (bot only)'},
+  {'v':'btc','l':'BTC Wallet (bot only)'},
+  {'v':'ltc','l':'LTC Wallet (bot only)'},
+  {'v':'bank','l':'Bank Transfer (bot only)'},
+  {'v':'custom','l':'Custom (bot only)'}
+] %}
+
+<div class="page-head">
+  <div>
+    <h2>Payment management</h2>
+    <p>Manage UPI, QR, bank, USDT, and wallet payment instructions shown in the bot.</p>
+  </div>
+  <a href="/admin/payments" class="btn btn-ghost btn-sm"><i class="fa fa-credit-card"></i> Payment requests</a>
+</div>
+
+<div class="card">
+  <div class="card-title">Add payment method</div>
+  <form method="POST" action="/admin/payment-methods/add">
+    <div class="grid-3">
+      <div class="form-group"><label>Type</label>
+        <select name="method_type">
+          {% for t in PM_TYPES %}<option value="{{ t.v }}"{% if t.v=='upi_id' %} selected{% endif %}>{{ t.l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Name</label><input name="display_name" placeholder="UPI - Primary"></div>
+      <div class="form-group"><label>Sort</label><input type="number" name="sort_order" value="0"></div>
+    </div>
+    <div class="form-group"><label>Value</label><input name="value" placeholder="upi@bank / bank details / wallet address"></div>
+    <div class="form-group"><label>Extra note</label><textarea name="extra_note" rows="2" placeholder="Optional instructions"></textarea></div>
+    <button class="btn btn-primary"><i class="fa fa-plus"></i> Add method</button>
+    <p class="text-muted" style="margin-top:8px;font-size:13px">For a UPI QR: add the method first (use the UPI ID as the Value), then pick a QR image in its row below and click <b>Save</b>. The QR shows in the bot and the Mini App checkout.</p>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">All methods</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>ID</th><th>Type</th><th>Name</th><th>Value</th><th>Note</th><th>QR / Image</th><th>Status</th><th>Actions</th></tr>
+      {% for m in methods %}
+      <tr>
+        <form method="POST" action="/admin/payment-methods/{{ m.id }}/update" enctype="multipart/form-data">
+          <td class="mono">#{{ m.id }}</td>
+          <td>
+            {% set ns = namespace(found=false) %}
+            <select name="method_type">
+              {% for t in PM_TYPES %}<option value="{{ t.v }}"{% if t.v==m.method_type %} selected{% set ns.found = true %}{% endif %}>{{ t.l }}</option>{% endfor %}
+              {% if not ns.found and m.method_type %}<option value="{{ m.method_type }}" selected>{{ m.method_type }} (unrecognized)</option>{% endif %}
+            </select>
+          </td>
+          <td><input name="display_name" value="{{ m.display_name }}"></td>
+          <td><input name="value" value="{{ m.value }}"></td>
+          <td><input name="extra_note" value="{{ m.extra_note or '' }}"></td>
+          <td>
+            {% if m.image_file %}<img src="/webapp/api/pay/qr/{{ m.id }}" alt="QR" style="width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);padding:2px;vertical-align:middle">{% endif %}
+            <input type="file" name="qr" accept="image/*" style="max-width:160px;display:block;margin-top:4px">
+          </td>
+          <td>{% if m.active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Hidden</span>{% endif %}</td>
+          <td>
+            <input type="hidden" name="sort_order" value="{{ m.sort_order or 0 }}">
+            <button name="action" value="save" class="btn btn-primary btn-xs">Save</button>
+            <button name="action" value="toggle" class="btn btn-ghost btn-xs">{% if m.active %}Hide{% else %}Show{% endif %}</button>
+            <button name="action" value="delete" class="btn btn-danger btn-xs" onclick="return confirm('Delete payment method?')">Delete</button>
+          </td>
+        </form>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-muted">No payment methods yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}API Control - Global Provider Shop Admin{% endblock %}
+{% block page_title %}API Control{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-title">API users, reseller access, and connection tokens</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>User</th><th>Wallet</th><th>Products</th><th>API</th><th>Discount</th><th>Status</th><th>Action</th></tr>
+      {% for r in resellers %}
+      <tr>
+        <td>{{ r.first_name or r.user_id }}<br><span class="text-muted">@{{ r.username or '-' }} #{{ r.user_id }}</span></td>
+        <td>{{ fmt_inr(r.credits or 0) }}</td>
+        <td>{% if r.api %}{{ r.api.active_products }}/{{ r.api.total_products }} visible{% else %}<span class="text-muted">-</span>{% endif %}</td>
+        <td>
+          {% if r.api %}
+            <span class="badge {% if r.api.token_status=='active' %}badge-green{% else %}badge-yellow{% endif %}">{{ r.api.token_status or 'missing' }}</span><br>
+            <span class="text-muted">{{ r.api.token_prefix or 'No token' }}</span>
+          {% else %}
+            <span class="text-muted">Approve first</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="POST" action="/admin/resellers/{{ r.user_id }}/update" class="toolbar" style="margin:0">
+            <input type="number" name="discount_pct" value="{{ r.discount_pct or 20 }}" style="max-width:86px">
+        </td>
+        <td>{% if r.approved %}<span class="badge badge-green">Approved</span>{% else %}<span class="badge badge-yellow">Pending</span>{% endif %}</td>
+        <td>
+            {% if r.approved %}<a href="/admin/resellers/{{ r.user_id }}" class="btn btn-ghost btn-xs">Manage</a>{% endif %}
+            <button name="action" value="approve" class="btn btn-primary btn-xs">Approve/Save</button>
+            <button name="action" value="remove" class="btn btn-danger btn-xs">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-muted">No reseller records yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+{% endblock %}

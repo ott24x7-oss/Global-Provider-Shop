@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Branding - Admin{% endblock %}
+{% block page_title %}Branding{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>White-label branding</h2>
+    <p>Customize the Mini App logo, name, colors, hero text, and support link. Changes apply the next time the Mini App is opened.</p>
+  </div>
+  <a href="/webapp" target="_blank" class="btn btn-ghost btn-sm"><i class="fa fa-external-link-alt"></i> Preview Mini App</a>
+</div>
+
+<form method="POST" action="/admin/branding" enctype="multipart/form-data">
+
+  <div class="card">
+    <div class="card-title">Identity</div>
+    <div class="form-group"><label>Brand name</label>
+      <input name="brand_name" value="{{ v.brand_name }}" placeholder="My Store" maxlength="40"></div>
+    <div class="form-group"><label>Tagline <span class="text-muted">(optional)</span></label>
+      <input name="brand_tagline" value="{{ v.brand_tagline }}" placeholder="Your store, 24×7" maxlength="60"></div>
+    <div class="form-group"><label>Logo</label>
+      {% if v.has_logo %}
+      <div style="margin-bottom:8px"><img src="/webapp/api/brand/logo?v={{ v.logo_v }}" alt="Current logo" style="height:46px;max-width:220px;object-fit:contain;background:#0f1420;border:1px solid var(--line);border-radius:10px;padding:5px 10px"></div>
+      {% endif %}
+      <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <div class="text-muted" style="font-size:12px;margin-top:5px">Wide transparent PNG recommended. Appears in the Mini App header and splash. Leave empty to keep the current one.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Theme color</div>
+    <div class="grid-2">
+      <div class="form-group"><label>Accent</label>
+        <input type="color" name="brand_accent" value="{{ v.brand_accent or '#FBBF24' }}" style="height:46px;padding:4px;width:100%"></div>
+      <div class="form-group"><label>Accent 2 <span class="text-muted">(gradient end)</span></label>
+        <input type="color" name="brand_accent2" value="{{ v.brand_accent2 or '#F97316' }}" style="height:46px;padding:4px;width:100%"></div>
+    </div>
+    <div class="text-muted" style="font-size:12px">The Mini App re-themes its buttons, highlights, active states, and gradient text from these two colors.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hero &amp; support</div>
+    <div class="form-group"><label>Hero title</label>
+      <input name="brand_hero_title" value="{{ v.brand_hero_title }}" placeholder="Premium Digital Goods" maxlength="60"></div>
+    <div class="form-group"><label>Hero subtitle</label>
+      <input name="brand_hero_sub" value="{{ v.brand_hero_sub }}" placeholder="Instant Delivery · 24×7" maxlength="60"></div>
+    <div class="form-group"><label>Support link</label>
+      <input name="brand_support" value="{{ v.brand_support }}" placeholder="https://t.me/yoursupport  or  https://wa.me/1555…"></div>
+  </div>
+
+  <button class="btn btn-primary"><i class="fa fa-save"></i> Save branding</button>
+</form>
+{% endblock %}

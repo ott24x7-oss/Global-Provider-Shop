@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Trash - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Product Trash{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>Trash{% if products %} ({{ products|length }}){% endif %}</h2>
+    <p>Deleted products stay here for <b>6 months</b>, then they're removed permanently and automatically. Restore any of them back to your catalog any time before that.</p>
+  </div>
+  <div class="toolbar" style="margin-bottom:0">
+    <a href="/admin/products" class="btn btn-ghost btn-sm"><i class="fa fa-arrow-left"></i> Back to products</a>
+  </div>
+</div>
+
+<div class="card">
+  {% if products %}
+  <div class="table-wrap">
+    <table>
+      <tr><th>Product</th><th>Price ₹</th><th>Category</th><th>Deleted on</th><th>Auto-removes</th><th></th></tr>
+      {% for p in products %}
+      <tr>
+        <td><strong>{{ p.emoji or '📦' }} {{ p.name }}</strong> <span class="text-muted" style="font-size:11px">#{{ p.id }}</span></td>
+        <td>{{ fmt_inr(p.price) }}</td>
+        <td>{{ p.category or '—' }}</td>
+        <td class="text-muted" style="font-size:12px">{{ p.deleted_at }}</td>
+        <td class="text-muted" style="font-size:12px">{{ p.purge_on }}</td>
+        <td style="white-space:nowrap;text-align:right">
+          <form method="POST" action="/admin/products/{{ p.id }}/restore" style="display:inline">
+            <button class="btn btn-primary btn-xs"><i class="fa fa-rotate-left"></i> Restore</button>
+          </form>
+          <form method="POST" action="/admin/products/{{ p.id }}/purge" style="display:inline"
+                onsubmit="return confirm('Permanently delete this product? This cannot be undone.')">
+            <button class="btn btn-ghost btn-xs"><i class="fa fa-trash"></i> Delete permanently</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">🗑 Trash is empty. Anything you delete from Products lands here and stays recoverable for 6 months.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

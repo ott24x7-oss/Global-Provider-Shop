@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Sales Report — Global Provider Shop Admin{% endblock %}
+{% block page_title %}Sales Report{% endblock %}
+{% block content %}
+
+<div style="display:flex; gap:8px; margin-bottom:20px">
+  <a href="/admin/reports?days=7"  class="btn {% if days==7 %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">7 Days</a>
+  <a href="/admin/reports?days=30" class="btn {% if days==30 %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">30 Days</a>
+  <a href="/admin/reports?days=90" class="btn {% if days==90 %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">90 Days</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card info">
+    <div class="label">Total Orders</div>
+    <div class="value">{{ summary.orders }}</div>
+    <div class="sub">last {{ days }} days</div>
+  </div>
+  <div class="stat-card primary">
+    <div class="label">Items Sold</div>
+    <div class="value">{{ summary['items'] }}</div>
+  </div>
+  <div class="stat-card primary">
+    <div class="label">Revenue</div>
+    <div class="value">{{ fmt_inr(summary.revenue) }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+<div class="card">
+  <div class="card-title">🏆 Top Products</div>
+  {% if by_prod %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>#</th><th>Product</th><th>Sold</th><th>Revenue</th></tr>
+    {% for p in by_prod %}
+    <tr>
+      <td style="color:var(--muted)">{{ loop.index }}</td>
+      <td style="font-size:13px">{{ p.product_name[:30] }}</td>
+      <td><strong>{{ p.total_qty }}</strong></td>
+      <td>{{ fmt_inr(p.total_revenue) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No sales data yet. Sales are tracked from first order.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-title">📅 Daily Breakdown</div>
+  {% if by_day %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>Date</th><th>Orders</th><th>Revenue</th></tr>
+    {% for d in by_day %}
+    <tr>
+      <td class="mono" style="font-size:13px">{{ d.day }}</td>
+      <td>{{ d.orders }}</td>
+      <td>{{ fmt_inr(d.revenue) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No daily data yet.</p>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

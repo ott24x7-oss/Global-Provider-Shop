@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Requests - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Requests{% endblock %}
+{% block content %}
+
+<div class="grid-2">
+<div class="card">
+  <div class="card-title">Product requests</div>
+  {% for r in requests %}
+  <div class="stock-item" style="display:block">
+    <strong>#{{ r.id }} {{ r.first_name or r.user_id }}</strong>
+    <div class="text-muted" style="margin:6px 0">{{ r.request_text }}</div>
+    <form method="POST" action="/admin/requests/{{ r.id }}/update">
+      <input type="hidden" name="status" value="replied">
+      <textarea name="admin_reply" rows="2" placeholder="Reply note">{{ r.admin_reply or '' }}</textarea>
+      <button class="btn btn-primary btn-xs">Mark replied</button>
+    </form>
+  </div>
+  {% else %}<p class="text-muted">No product requests.</p>{% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-title">Chat requests</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>ID</th><th>User</th><th>Topic</th><th>Status</th><th>Date</th></tr>
+      {% for c in chats %}
+      <tr><td>#{{ c.id }}</td><td>{{ c.first_name or c.user_id }}</td><td>{{ c.topic or '-' }}</td><td>{{ c.status }}</td><td class="text-muted">{{ c.created_at[:16] if c.created_at else '-' }}</td></tr>
+      {% else %}<tr><td colspan="5" class="text-muted">No chat requests.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+</div>
+
+{% endblock %}

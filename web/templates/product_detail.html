@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ product.emoji }} {{ product.name }} — Admin{% endblock %}
+{% block page_title %}{{ product.emoji }} {{ product.name }}{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:16px">
+  <a href="/admin/products" class="btn btn-ghost btn-sm"><i class="fa fa-arrow-left"></i> Back to Products</a>
+  <a href="/admin/stock" class="btn btn-ghost btn-sm"><i class="fa fa-boxes-stacked"></i> Stock Center</a>
+</div>
+
+<div class="grid-2">
+
+<!-- Edit Product -->
+<div class="card">
+  <div class="card-title">✏️ Edit Product</div>
+  <form method="POST" action="/admin/products/{{ product.id }}/edit">
+    <div style="display:flex; gap:10px">
+      <div class="form-group" style="width:80px">
+        <label>Emoji</label>
+        <input type="text" name="emoji" value="{{ product.emoji }}" maxlength="4">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>Name</label>
+        <input type="text" name="name" value="{{ product.name }}" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Price (₹)</label>
+      <input type="number" name="price" value="{{ product.price }}" required>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select name="category">
+        {% for k,v in categories.items() %}
+        <option value="{{ k }}" {% if k == product.category %}selected{% endif %}>
+          {{ cat_label(v) }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Delivery Type</label>
+      <select name="delivery_type">
+        <option value="auto"   {% if product.delivery_type=='auto'   %}selected{% endif %}>⚡ Auto (Instant)</option>
+        <option value="manual" {% if product.delivery_type=='manual' %}selected{% endif %}>📋 Manual</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea name="description">{{ product.description or '' }}</textarea>
+    </div>
+    <div style="display:flex; gap:8px">
+      <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save Changes</button>
+    </div>
+  </form>
+  <form method="POST" action="/admin/products/{{ product.id }}/toggle" style="display:inline-block; margin-top:8px">
+    <button type="submit" class="btn btn-ghost btn-sm">
+      {% if product.active %}<i class="fa fa-eye-slash"></i> Hide Product{% else %}<i class="fa fa-eye"></i> Show Product{% endif %}
+    </button>
+  </form>
+  <form method="POST" action="/admin/products/{{ product.id }}/delete" style="display:inline-block; margin-top:8px">
+    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ product.name }}? This cannot be undone!')">
+      <i class="fa fa-trash"></i> Delete Product
+    </button>
+  </form>
+</div>
+
+<!-- Stock Info -->
+<div>
+  <div class="card">
+    <div class="card-title">📦 Stock Summary</div>
+    <div style="font-size:36px; font-weight:700; margin-bottom:8px;
+         color: {% if stock_total == 0 %}var(--danger){% elif stock_total <= 5 %}var(--warn){% else %}#3fb950{% endif %}">
+      {{ stock_total }}
+    </div>
+    <div class="text-muted">keys in stock</div>
+    <hr class="divider">
+    <div class="text-muted" style="font-size:13px">
+      Type: <strong style="color:var(--text)">{{ product.delivery_type|upper }}</strong><br>
+      File: <code style="font-size:12px">{{ product.stock_file or 'Not set' }}</code>
+    </div>
+  </div>
+
+  <!-- Add Stock via Text -->
+  <div class="card">
+    <div class="card-title">➕ Add Stock (Paste)</div>
+    <form method="POST" action="/admin/products/{{ product.id }}/stock/add">
+      <div class="form-group">
+        <label>Keys / Credentials (one per line)</label>
+        <textarea name="keys" rows="5" placeholder="key1&#10;key2&#10;key3&#10;..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Add Keys</button>
+    </form>
+  </div>
+
+  <!-- Upload TXT File -->
+  <div class="card">
+    <div class="card-title">📁 Upload .txt File</div>
+    <form method="POST" action="/admin/products/{{ product.id }}/stock/upload" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Choose .txt file (one key per line)</label>
+        <input type="file" accept=".txt" name="file" style="color:var(--text)">
+      </div>
+      <button type="submit" class="btn btn-info btn-sm"><i class="fa fa-upload"></i> Upload File</button>
+    </form>
+    <p class="text-muted" style="font-size:12px; margin-top:8px">Duplicates removed automatically.</p>
+  </div>
+</div>
+</div>
+
+<!-- Stock List -->
+<div class="card">
+  <div class="card-title" style="display:flex; align-items:center; justify-content:space-between">
+    <span>🗂️ Stock Keys (showing {{ stock_items|length }} of {{ stock_total }})</span>
+    {% if stock_total > 0 %}
+    <form method="POST" action="/admin/products/{{ product.id }}/stock/clear">
+      <button type="submit" class="btn btn-danger btn-xs" onclick="return confirm('Clear ALL {{ stock_total }} keys? Cannot be undone!')">
+        <i class="fa fa-trash"></i> Clear All
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if stock_items %}
+  <div style="max-height:400px; overflow-y:auto; border:1px solid var(--border); border-radius:6px;">
+    {% for item in stock_items %}
+    <div class="stock-item">
+      <span class="stock-num">{{ loop.index }}</span>
+      <span class="key">{{ item }}</span>
+      <form method="POST" action="/admin/products/{{ product.id }}/stock/delete/{{ page * 50 + loop.index0 }}">
+        <button type="submit" class="btn btn-danger btn-xs" title="Delete this key">
+          <i class="fa fa-times"></i>
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+    {% if stock_total > 50 %}
+    <div style="padding:10px; text-align:center; color:var(--muted); font-size:13px">
+      Showing page {{ page + 1 }} of {{ total_pages }}.
+      {% if page > 0 %}<a href="/admin/products/{{ product.id }}?page={{ page - 1 }}" class="btn btn-ghost btn-xs">Previous</a>{% endif %}
+      {% if page + 1 < total_pages %}<a href="/admin/products/{{ product.id }}?page={{ page + 1 }}" class="btn btn-ghost btn-xs">Next</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+    <p class="text-muted">No stock keys. Add some using the forms above.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

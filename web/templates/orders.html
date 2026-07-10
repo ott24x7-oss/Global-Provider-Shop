@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Orders - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Orders{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>Orders</h2>
+    <p>Review order history, deliver manual orders, and track fulfilment status.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form class="toolbar" method="GET" action="/admin/orders">
+    <div class="filter-tabs">
+      <a href="/admin/orders?status=all{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='all' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">All {{ counts.all }}</a>
+      <a href="/admin/orders?status=pending{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='pending' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Pending {{ counts.pending }}</a>
+      <a href="/admin/orders?status=delivered{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='delivered' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Delivered {{ counts.delivered }}</a>
+      <a href="/admin/orders?status=cancelled{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='cancelled' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Cancelled {{ counts.cancelled }}</a>
+    </div>
+    <div class="spacer"></div>
+    <input type="hidden" name="status" value="{{ status }}">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search ID, user, username, product" style="max-width:300px">
+    <button class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Search</button>
+    <a href="/admin/orders" class="btn btn-ghost btn-sm">Reset</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>ID</th><th>User</th><th>Product</th><th>Qty</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      {% for o in orders %}
+      <tr>
+        <td><a href="/admin/orders/{{ o.id }}" class="mono" style="color:var(--accent)">#{{ o.id }}</a></td>
+        <td>{{ o.first_name or o.user_id }}<br><span class="text-muted">@{{ o.username or '-' }}</span></td>
+        <td>{{ o.product_name[:44] }}</td>
+        <td>{{ o.quantity }}</td>
+        <td>{{ fmt_inr(o.credits_used) }}</td>
+        <td>
+          {% if o.status == 'delivered' %}<span class="badge badge-green">Delivered</span>
+          {% elif o.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+          {% elif o.status == 'processing' %}<span class="badge badge-blue">Processing</span>
+          {% elif o.status == 'cancelled' %}<span class="badge badge-red">Cancelled</span>
+          {% else %}<span class="badge badge-gray">{{ o.status }}</span>{% endif %}
+        </td>
+        <td class="text-muted">{{ o.created_at[:16] if o.created_at else '-' }}</td>
+        <td><a href="/admin/orders/{{ o.id }}" class="btn btn-ghost btn-xs">Open</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-muted">No orders found.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+{% endblock %}

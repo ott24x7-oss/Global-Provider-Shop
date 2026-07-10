@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Suppliers - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+{% block content %}
+
+{% if not conn %}
+<div class="card">
+  <div class="card-title">Connect a provider</div>
+  <p class="text-muted">Resell another provider's catalog through their API. Paste the <code>conn_…</code> connection code they gave you (from their bot → API Control Panel → <b>How to Connect</b>). Your bot validates it and connects.</p>
+  <form method="POST" action="/admin/suppliers">
+    <div class="form-group">
+      <label>Connection code</label>
+      <textarea name="conn_code" rows="3" placeholder="conn_..." style="width:100%"></textarea>
+    </div>
+    <button class="btn btn-primary"><i class="fa fa-plug"></i> Connect</button>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-title">Provider connection</div>
+  <table>
+    <tr><td class="text-muted" style="width:160px">Status</td><td>{% if conn.enabled %}<span class="badge badge-green">Enabled</span>{% else %}<span class="badge badge-gray">Disabled</span>{% endif %}</td></tr>
+    {% if conn.name %}<tr><td class="text-muted">Name</td><td>{{ conn.name }}</td></tr>{% endif %}
+    <tr><td class="text-muted">API URL</td><td><code>{{ conn.url }}</code></td></tr>
+    <tr><td class="text-muted">Your balance there</td><td>{% if balance is not none %}<strong>{{ balance }}</strong>{% else %}<span class="text-muted">—</span>{% endif %}</td></tr>
+  </table>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <form method="POST" action="/admin/suppliers/toggle">
+      <button class="btn btn-sm {% if conn.enabled %}btn-ghost{% else %}btn-primary{% endif %}">{% if conn.enabled %}<i class="fa fa-pause"></i> Disable{% else %}<i class="fa fa-play"></i> Enable{% endif %}</button>
+    </form>
+    {% if conn.enabled %}
+    <form method="POST" action="/admin/suppliers/sync" title="Re-pull live stock counts from the provider for all imported products">
+      <button class="btn btn-sm btn-primary"><i class="fa fa-rotate"></i> Sync stock</button>
+    </form>
+    {% endif %}
+    <form method="POST" action="/admin/suppliers/disconnect" onsubmit="return confirm('Disconnect from this provider?')">
+      <button class="btn btn-sm btn-ghost"><i class="fa fa-link-slash"></i> Disconnect</button>
+    </form>
+  </div>
+  <details style="margin-top:12px">
+    <summary class="text-muted" style="cursor:pointer">Change connection code</summary>
+    <form method="POST" action="/admin/suppliers" style="margin-top:8px">
+      <textarea name="conn_code" rows="2" placeholder="conn_..." style="width:100%"></textarea>
+      <button class="btn btn-sm btn-primary" style="margin-top:6px">Update</button>
+    </form>
+  </details>
+  <p class="text-muted" style="margin-top:12px">✅ Tick products in the list below and click <b>Import selected</b> — they're added to your shop (with markup) and auto-deliver on purchase.</p>
+</div>
+
+<div class="card">
+  <div class="card-title">Your imported products{% if imported %} ({{ imported|length }}){% endif %}</div>
+  {% if imported %}
+  <div class="table-wrap">
+    <table>
+      <tr><th>Product</th><th>Sell price</th><th>Their cost</th><th>Stock</th><th>Status</th><th></th></tr>
+      {% for p in imported %}
+      <tr>
+        <td><strong>{{ p.emoji }} {{ p.name }}</strong>{% if not p.listed %} <span class="badge badge-yellow" title="The provider no longer lists this product">delisted</span>{% endif %}</td>
+        <td>{{ fmt_inr(p.price) }}</td>
+        <td>{{ p.their or '—' }}</td>
+        <td>{% if (p.stock or 0) > 0 %}<span class="badge badge-green">{{ p.stock }}</span>{% else %}<span class="badge badge-red">Out</span>{% endif %}</td>
+        <td>{% if p.active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Hidden</span>{% endif %}</td>
+        <td><a class="btn btn-ghost btn-xs" href="/admin/products/{{ p.id }}"><i class="fa fa-pen"></i> Manage</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No products imported from this provider yet — tick products below and click <b>Import selected</b>.</p>
+  {% endif %}
+</div>
+
+{% if conn.enabled %}
+<div class="card">
+  <div class="card-title">Provider products{% if products %} ({{ products|length }}){% endif %}</div>
+  {% if err %}<p class="text-muted">⚠️ {{ err }}</p>{% endif %}
+  <form method="POST" action="/admin/suppliers/import">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <label>Markup %</label>
+      <input name="markup_pct" value="{{ markup }}" style="width:80px" placeholder="20">
+      <button class="btn btn-primary btn-sm" type="submit"><i class="fa fa-download"></i> Import selected (<span id="supCount">0</span>)</button>
+      <span class="text-muted">Tick the products you want. Sell price = provider cost (USD&rarr;&#8377;) + markup %. Sold items auto-deliver.</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th style="width:34px"><input type="checkbox" onclick="supToggleAll(this)" title="Select all"></th><th>Product</th><th>Their cost</th><th>Stock</th></tr>
+        {% for p in products %}
+        <tr>
+          <td><input type="checkbox" class="supsel" name="sel" value="{{ p.id }}"></td>
+          <td><strong>{{ p.name_en or p.name or p.name_ar or 'Product' }}</strong></td>
+          <td>{% if p.your_price is not none %}${{ '%.2f'|format(p.your_price or 0) }}{% else %}&#8377;{{ p.price if p.price is not none else (p.retail_price or 0) }}{% endif %}</td>
+          <td>{% if p.is_manual or p.delivery_type == 'manual' %}<span class="badge badge-yellow">Manual</span>{% elif (p.stock or 0) > 0 %}<span class="badge badge-green">{{ p.stock }}</span>{% else %}<span class="badge badge-red">Out</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-muted">No products from this provider yet.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </form>
+  <script>
+  function _supsel(){ return Array.prototype.slice.call(document.querySelectorAll('.supsel')); }
+  function _supUpd(){ var n=_supsel().filter(function(b){return b.checked;}).length; var c=document.getElementById('supCount'); if(c) c.textContent=n; }
+  function supToggleAll(m){ _supsel().forEach(function(b){ b.checked=m.checked; }); _supUpd(); }
+  document.addEventListener('DOMContentLoaded', function(){ _supsel().forEach(function(b){ b.addEventListener('change', _supUpd); }); _supUpd(); });
+  </script>
+</div>
+{% endif %}
+{% endif %}
+
+{% endblock %}

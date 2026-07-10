@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Stock Center - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Stock Center{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>Stock center</h2>
+    <p>Add stock quickly and monitor all auto-delivery products in one place.</p>
+  </div>
+  <a href="/admin/products/bulk" class="btn btn-primary btn-sm"><i class="fa fa-layer-group"></i> Bulk products</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Add stock to one product</div>
+    <form method="POST" action="/admin/stock">
+      <input type="hidden" name="mode" value="single">
+      <div class="form-group">
+        <label>Product</label>
+        <input type="text" id="prodSearch" placeholder="🔍 Search by name or #id…" autocomplete="off"
+               style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box">
+        <select name="product_id" id="prodSelect" required>
+          {% for p in products %}
+          <option value="{{ p.id }}">#{{ p.id }} {{ p.emoji }} {{ p.name }} - {{ p.stock }} keys</option>
+          {% endfor %}
+        </select>
+        <small id="prodCount" class="text-muted"></small>
+      </div>
+      <div class="form-group">
+        <label>Keys / codes</label>
+        <textarea name="keys" rows="10" placeholder="one key per line"></textarea>
+      </div>
+      <button class="btn btn-primary"><i class="fa fa-plus"></i> Add stock</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bulk stock add</div>
+    <form method="POST" action="/admin/stock">
+      <input type="hidden" name="mode" value="bulk">
+      <div class="form-group">
+        <label>Paste grouped stock</label>
+        <textarea name="bulk_keys" rows="14" placeholder="#12&#10;CODE-A&#10;CODE-B&#10;&#10;Netflix Premium 1 Month:&#10;CODE-C&#10;CODE-D"></textarea>
+      </div>
+      <button class="btn btn-info"><i class="fa fa-boxes-stacked"></i> Add grouped stock</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Stock levels</div>
+  <style>.stock-filter.active{background:linear-gradient(135deg,#3b7bff,#2056d8);color:#fff;border-color:transparent}</style>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button type="button" class="btn btn-ghost btn-sm stock-filter active" data-filter="all">All</button>
+    <button type="button" class="btn btn-ghost btn-sm stock-filter" data-filter="out">🔴 Out of stock</button>
+    <button type="button" class="btn btn-ghost btn-sm stock-filter" data-filter="low">🟡 Low (≤3)</button>
+    <button type="button" class="btn btn-ghost btn-sm stock-filter" data-filter="in">🟢 In stock</button>
+    <span class="text-muted" id="stockFilterCount" style="margin-left:auto;align-self:center"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Product</th><th>Price</th><th>Delivery</th><th>Stock</th><th>Status</th><th>Action</th></tr>
+      {% for p in products %}
+      <tr class="stock-row" data-auto="{{ 1 if p.delivery_type == 'auto' else 0 }}" data-stock="{{ p.stock }}">
+        <td><strong>{{ p.emoji }} {{ p.name }}</strong><br><span class="text-muted">#{{ p.id }}</span></td>
+        <td>{{ fmt_inr(p.price) }}</td>
+        <td>{% if p.delivery_type == 'auto' %}<span class="badge badge-green">Auto</span>{% else %}<span class="badge badge-yellow">Manual</span>{% endif %}</td>
+        <td>
+          {% if p.stock == 0 %}<span class="badge badge-red">Out</span>
+          {% elif p.stock <= 3 %}<span class="badge badge-yellow">{{ p.stock }} low</span>
+          {% else %}<span class="badge badge-green">{{ p.stock }}</span>{% endif %}
+        </td>
+        <td>{% if p.active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Hidden</span>{% endif %}</td>
+        <td><a href="/admin/products/{{ p.id }}" class="btn btn-ghost btn-xs"><i class="fa fa-pen"></i> Manage</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-muted">No products yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  var search = document.getElementById('prodSearch');
+  var select = document.getElementById('prodSelect');
+  var count  = document.getElementById('prodCount');
+  if(!search || !select) return;
+  var all = Array.prototype.map.call(select.options, function(o){ return {value:o.value, text:o.text}; });
+  function render(){
+    var q = search.value.trim().toLowerCase();
+    var cur = select.value;
+    var matched = all.filter(function(o){ return !q || o.text.toLowerCase().indexOf(q) !== -1; });
+    var list = matched.length ? matched : all;
+    select.innerHTML = '';
+    list.forEach(function(o){
+      var opt = document.createElement('option');
+      opt.value = o.value; opt.textContent = o.text;
+      select.appendChild(opt);
+    });
+    if(matched.some(function(o){ return o.value === cur; })) select.value = cur;
+    if(count) count.textContent = q ? (matched.length + ' match' + (matched.length === 1 ? '' : 'es')) : (all.length + ' products');
+  }
+  search.addEventListener('input', render);
+  render();
+})();
+(function(){
+  var rows = Array.prototype.slice.call(document.querySelectorAll('tr.stock-row'));
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.stock-filter'));
+  var cnt = document.getElementById('stockFilterCount');
+  if(!rows.length || !btns.length) return;
+  function match(r, f){
+    var auto = r.getAttribute('data-auto') === '1';
+    var s = parseInt(r.getAttribute('data-stock') || '0', 10);
+    if(f === 'out') return auto && s <= 0;
+    if(f === 'low') return auto && s > 0 && s <= 3;
+    if(f === 'in')  return auto && s > 0;
+    return true;
+  }
+  function apply(f){
+    var n = 0;
+    rows.forEach(function(r){ var ok = match(r, f); r.style.display = ok ? '' : 'none'; if(ok) n++; });
+    if(cnt) cnt.textContent = n + (n === 1 ? ' product' : ' products');
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){
+    btns.forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    apply(b.getAttribute('data-filter'));
+  }); });
+  apply('all');
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Settings - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+
+<div class="grid-2">
+<div class="card">
+  <div class="card-title">Referral settings</div>
+  <form method="POST" action="/admin/settings">
+    <div class="form-group"><label>Enabled</label><select name="ref_enabled"><option value="1" {% if ref_settings.get('enabled','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if ref_settings.get('enabled','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+    <div class="form-group"><label>Commission percent</label><input type="number" name="ref_commission_pct" value="{{ ref_settings.get('commission_pct','10') }}"></div>
+    <div class="form-group"><label>Unlock spend</label><input type="number" name="ref_min_unlock" value="{{ ref_settings.get('min_unlock','500') }}"></div>
+    <div class="form-group"><label>Minimum withdrawal</label><input type="number" name="ref_min_withdrawal" value="{{ ref_settings.get('min_withdrawal','2000') }}"></div>
+    <button class="btn btn-primary">Save settings</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Bot text settings</div>
+  <form method="POST" action="/admin/settings">
+    <div class="form-group"><label>Welcome text</label><textarea name="setting_welcome_text" rows="5">{{ bot_settings.get('welcome_text','') }}</textarea></div>
+    <div class="form-group"><label>Support text</label><textarea name="setting_support_text" rows="4">{{ bot_settings.get('support_text','') }}</textarea></div>
+    <button class="btn btn-primary">Save text</button>
+  </form>
+</div>
+</div>
+
+<div class="card">
+  <div class="card-title">Update channel automation</div>
+  <form method="POST" action="/admin/settings">
+    <div class="grid-2">
+      <div class="form-group"><label>Updates channel ID</label><input name="setting_updates_channel_id" value="{{ bot_settings.get('updates_channel_id','') }}" placeholder="-1001234567890"></div>
+      <div class="form-group"><label>Updates channel username</label><input name="setting_updates_channel_username" value="{{ bot_settings.get('updates_channel_username','') }}" placeholder="@yourchannel"></div>
+      <div class="form-group"><label>Updates group ID</label><input name="setting_updates_group_id" value="{{ bot_settings.get('updates_group_id','') }}" placeholder="-1001234567890"></div>
+      <div class="form-group"><label>DM all users (stock/price announcements)</label><select name="setting_enable_direct_update_broadcast"><option value="1" {% if bot_settings.get('enable_direct_update_broadcast','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if bot_settings.get('enable_direct_update_broadcast','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+      <div class="form-group"><label>Auto stock posts</label><select name="setting_enable_auto_stock_posts"><option value="1" {% if bot_settings.get('enable_auto_stock_posts','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if bot_settings.get('enable_auto_stock_posts','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+      <div class="form-group"><label>Price update posts</label><select name="setting_enable_price_update_posts"><option value="1" {% if bot_settings.get('enable_price_update_posts','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if bot_settings.get('enable_price_update_posts','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+      <div class="form-group"><label>Purchase proof posts</label><select name="setting_enable_purchase_proof_posts"><option value="1" {% if bot_settings.get('enable_purchase_proof_posts','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if bot_settings.get('enable_purchase_proof_posts','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+      <div class="form-group"><label>Deposit posts</label><select name="setting_enable_deposit_posts"><option value="1" {% if bot_settings.get('enable_deposit_posts','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if bot_settings.get('enable_deposit_posts','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+      <div class="form-group"><label>Referral posts</label><select name="setting_enable_referral_posts"><option value="1" {% if bot_settings.get('enable_referral_posts','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if bot_settings.get('enable_referral_posts','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+    </div>
+    <button class="btn btn-primary">Save automation</button>
+  </form>
+  <form method="POST" action="/admin/settings/test-channel" style="margin-top:10px">
+    <button class="btn btn-info btn-sm" type="submit"><i class="fa fa-paper-plane"></i> Send test post to channel</button>
+    <span class="text-muted" style="margin-left:8px">Save first. The bot must be an <b>admin</b> of the channel (with “Post messages”).</span>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Auto-post offers</div>
+  <p class="text-muted">Posts a discounted product to the channel + users every hour during the window below (IST). Old price = new price + the markup %. The bot must be running for this to fire.</p>
+  <form method="POST" action="/admin/settings">
+    <div class="grid-2">
+      <div class="form-group"><label>Auto offers</label><select name="setting_enable_auto_offers"><option value="0" {% if bot_settings.get('enable_auto_offers','0')!='1' %}selected{% endif %}>Disabled</option><option value="1" {% if bot_settings.get('enable_auto_offers','0')=='1' %}selected{% endif %}>Enabled</option></select></div>
+      <div class="form-group"><label>Also DM users (post in bot)</label><select name="setting_enable_offer_broadcast"><option value="1" {% if bot_settings.get('enable_offer_broadcast','1')=='1' %}selected{% endif %}>Enabled</option><option value="0" {% if bot_settings.get('enable_offer_broadcast','1')!='1' %}selected{% endif %}>Disabled</option></select></div>
+      <div class="form-group"><label>Discount markup %</label><input name="setting_offer_markup_pct" value="{{ bot_settings.get('offer_markup_pct','10') }}" placeholder="10"></div>
+      <div class="form-group"><label>Start hour (IST 0-23)</label><input name="setting_offer_start_hour" value="{{ bot_settings.get('offer_start_hour','9') }}" placeholder="9"></div>
+      <div class="form-group"><label>End hour (IST 0-23)</label><input name="setting_offer_end_hour" value="{{ bot_settings.get('offer_end_hour','22') }}" placeholder="22"></div>
+    </div>
+    <input type="hidden" name="offers_form" value="1">
+    <div class="form-group" style="margin-top:6px">
+      <label>Products to auto-post <span class="text-muted">(leave all unchecked = rotate every in-stock product)</span></label>
+      <input type="text" id="offerFilter" placeholder="Type to filter products…" onkeyup="offerFilterFn()" style="width:100%;margin-bottom:6px">
+      <div style="max-height:220px;overflow:auto;border:1px solid #2a2f3a;border-radius:8px;padding:8px">
+        {% set sel = (bot_settings.get('offer_product_ids','') or '').split(',') %}
+        {% for p in offer_products %}
+        <label class="offer-item" style="display:block;padding:3px 2px;cursor:pointer">
+          <input type="checkbox" name="offer_product_ids" value="{{ p['id'] }}" {% if p['id']|string in sel %}checked{% endif %}> {{ p['name'] }}
+        </label>
+        {% endfor %}
+        {% if not offer_products %}<span class="text-muted">No active products yet.</span>{% endif %}
+      </div>
+    </div>
+    <button class="btn btn-primary">Save offers</button>
+  </form>
+  <form method="POST" action="/admin/offers/test" style="margin-top:10px">
+    <button class="btn btn-info btn-sm" type="submit"><i class="fa fa-bolt"></i> Post one offer now (channel preview)</button>
+  </form>
+  <script>
+  function offerFilterFn(){var t=(document.getElementById('offerFilter').value||'').toLowerCase();document.querySelectorAll('.offer-item').forEach(function(l){l.style.display=l.textContent.toLowerCase().indexOf(t)>-1?'':'none';});}
+  </script>
+</div>
+
+<div class="card">
+  <div class="card-title">🛒 Fake purchase notifications</div>
+  <p class="text-muted">Posts social-proof "someone just bought X" messages to your channel <b>and DMs all bot users</b> on a timer. The bot must be running. (The "Post one now" preview is channel-only.)</p>
+  <form method="POST" action="/admin/settings">
+    <input type="hidden" name="fake_purchase_form" value="1">
+    <div class="grid-2">
+      <div class="form-group"><label>Enable</label><select name="setting_enable_fake_purchase"><option value="0" {% if bot_settings.get('enable_fake_purchase','0')!='1' %}selected{% endif %}>Disabled</option><option value="1" {% if bot_settings.get('enable_fake_purchase','0')=='1' %}selected{% endif %}>Enabled</option></select></div>
+      <div class="form-group"><label>Post every</label><select name="setting_fake_purchase_interval_hours">{% set fpi = bot_settings.get('fake_purchase_interval_hours','3') %}<option value="1" {% if fpi=='1' %}selected{% endif %}>1 hour</option><option value="3" {% if fpi=='3' %}selected{% endif %}>3 hours</option><option value="6" {% if fpi=='6' %}selected{% endif %}>6 hours</option></select></div>
+    </div>
+    <div class="form-group" style="margin-top:6px">
+      <label>Products to feature <span class="text-muted">(none selected = any active product)</span></label>
+      <input type="text" id="fpFilter" placeholder="Type to filter products…" onkeyup="fpFilterFn()" style="width:100%;margin-bottom:6px">
+      <div style="max-height:200px;overflow:auto;border:1px solid #2a2f3a;border-radius:8px;padding:8px">
+        {% set fpsel = (bot_settings.get('fake_purchase_product_ids','') or '').split(',') %}
+        {% for p in offer_products %}
+        <label class="fp-item" style="display:block;padding:3px 2px;cursor:pointer"><input type="checkbox" name="fake_purchase_product_ids" value="{{ p['id'] }}" {% if p['id']|string in fpsel %}checked{% endif %}> {{ p['name'] }}</label>
+        {% endfor %}
+        {% if not offer_products %}<span class="text-muted">No active products yet.</span>{% endif %}
+      </div>
+    </div>
+    <button class="btn btn-primary">Save purchase notifications</button>
+  </form>
+  <form method="POST" action="/admin/fake/test-purchase" style="margin-top:10px">
+    <button class="btn btn-info btn-sm" type="submit"><i class="fa fa-bolt"></i> Post one purchase now (channel preview)</button>
+  </form>
+  <script>
+  function fpFilterFn(){var t=(document.getElementById('fpFilter').value||'').toLowerCase();document.querySelectorAll('.fp-item').forEach(function(l){l.style.display=l.textContent.toLowerCase().indexOf(t)>-1?'':'none';});}
+  </script>
+</div>
+
+<div class="card">
+  <div class="card-title">💰 Fake deposit notifications</div>
+  <p class="text-muted">Posts a realistic <b>New Deposit!</b> alert — identical format to a real deposit (masked user + amount + Approved) — to your channel <b>and DMs all bot users</b> on a timer. Each amount is random within your range. (The "Post one now" preview is channel-only.)</p>
+  <form method="POST" action="/admin/settings">
+    <div class="grid-2">
+      <div class="form-group"><label>Enable</label><select name="setting_enable_fake_deposit"><option value="0" {% if bot_settings.get('enable_fake_deposit','0')!='1' %}selected{% endif %}>Disabled</option><option value="1" {% if bot_settings.get('enable_fake_deposit','0')=='1' %}selected{% endif %}>Enabled</option></select></div>
+      <div class="form-group"><label>Post every</label><select name="setting_fake_deposit_interval_hours">{% set fdi = bot_settings.get('fake_deposit_interval_hours','3') %}<option value="1" {% if fdi=='1' %}selected{% endif %}>1 hour</option><option value="3" {% if fdi=='3' %}selected{% endif %}>3 hours</option><option value="6" {% if fdi=='6' %}selected{% endif %}>6 hours</option></select></div>
+      <div class="form-group"><label>Min amount (₹)</label><input name="setting_fake_deposit_min" value="{{ bot_settings.get('fake_deposit_min','200') }}" placeholder="200"></div>
+      <div class="form-group"><label>Max amount (₹)</label><input name="setting_fake_deposit_max" value="{{ bot_settings.get('fake_deposit_max','2000') }}" placeholder="2000"></div>
+    </div>
+    <button class="btn btn-primary">Save deposit notifications</button>
+  </form>
+  <form method="POST" action="/admin/fake/test-deposit" style="margin-top:10px">
+    <button class="btn btn-info btn-sm" type="submit"><i class="fa fa-bolt"></i> Post one deposit now (channel preview)</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Force-join channels</div>
+  <p class="text-muted">Add the bot as admin in every force-join channel. Public channels can use @username; private channels need numeric ID plus invite link.</p>
+  <form method="POST" action="/admin/force-channels/add" class="toolbar">
+    <input name="chat_id" placeholder="@channel or chat id" style="max-width:220px">
+    <input name="title" placeholder="Title" style="max-width:220px">
+    <input name="invite_link" placeholder="Invite link" style="max-width:320px">
+    <button class="btn btn-primary btn-sm">Add channel</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Channel</th><th>Invite</th><th>Status</th><th>Action</th></tr>
+      {% for ch in force_channels %}
+      <tr>
+        <td>{{ ch.title or ch.chat_id }}<br><span class="mono text-muted">{{ ch.chat_id }}</span></td>
+        <td>{{ ch.invite_link or '-' }}</td>
+        <td>{% if ch.active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Hidden</span>{% endif %}</td>
+        <td>
+          <form method="POST" action="/admin/force-channels/{{ ch.id }}/update" style="display:inline"><button name="action" value="toggle" class="btn btn-ghost btn-xs">Toggle</button></form>
+          <form method="POST" action="/admin/force-channels/{{ ch.id }}/update" style="display:inline"><button name="action" value="delete" class="btn btn-danger btn-xs">Delete</button></form>
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="4" class="text-muted">No force-join channels.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+
+{% endblock %}

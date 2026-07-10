@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Quick Edit - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Quick Edit{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>⚡ Quick edit</h2>
+    <p>Pick a product, update its price &amp; description, and add stock — all on one page.</p>
+  </div>
+  <div class="toolbar" style="margin-bottom:0">
+    <a href="/admin/products" class="btn btn-ghost btn-sm"><i class="fa fa-box"></i> Products</a>
+    <a href="/admin/stock" class="btn btn-ghost btn-sm"><i class="fa fa-boxes-stacked"></i> Stock Center</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="form-group">
+    <label>Select a product</label>
+    <select id="quickSel" onchange="if(this.value){ window.location='/admin/products/quick?pid='+this.value; }">
+      <option value="">— Choose a product —</option>
+      {% for p in products %}
+      <option value="{{ p.id }}" {% if product and product.id == p.id %}selected{% endif %}>
+        {{ p.emoji }} {{ p.name }} — ₹{{ p.price }} (#{{ p.id }})
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+{% if product %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">✏️ Edit price &amp; description</div>
+    <p style="margin-top:-6px"><strong>{{ product.emoji }} {{ product.name }}</strong>
+       <span class="text-muted">#{{ product.id }}</span></p>
+    <form method="POST" action="/admin/products/quick/save">
+      <input type="hidden" name="pid" value="{{ product.id }}">
+      <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" name="price" value="{{ product.price }}" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="5" placeholder="Short product details shown to customers">{{ product.description or '' }}</textarea>
+      </div>
+      <button class="btn btn-primary"><i class="fa fa-floppy-disk"></i> Save price &amp; description</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-title">📦 Stock summary</div>
+      <p><strong style="font-size:30px">{{ stock }}</strong> <span class="text-muted">keys in stock</span></p>
+      <p class="text-muted" style="font-size:13px">Type: {{ (product.delivery_type or 'manual')|upper }}
+        · File: {{ product.stock_file or 'Not set' }}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">➕ Add stock</div>
+      <form method="POST" action="/admin/products/quick/stock" enctype="multipart/form-data">
+        <input type="hidden" name="pid" value="{{ product.id }}">
+        <div class="form-group">
+          <label>Keys / Credentials (one per line)</label>
+          <textarea name="keys" rows="6" placeholder="key1&#10;key2&#10;key3&#10;..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Or upload .txt file</label>
+          <input type="file" name="file" accept=".txt" style="color:var(--text)">
+        </div>
+        <button class="btn btn-primary"><i class="fa fa-plus"></i> Add stock</button>
+        <span class="text-muted" style="font-size:12px">&nbsp; Duplicates removed automatically.</span>
+      </form>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <p class="text-muted">Choose a product from the dropdown above to edit its price, description and add stock.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} — Admin{% endblock %}
+{% block page_title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:16px">
+  <a href="/admin/orders" class="btn btn-ghost btn-sm"><i class="fa fa-arrow-left"></i> Back to Orders</a>
+</div>
+<div class="grid-2">
+<div class="card">
+  <div class="card-title">Order Details</div>
+  <table style="width:100%">
+    <tr><td class="text-muted" style="width:140px">Order ID</td><td class="mono">#{{ order.id }}</td></tr>
+    <tr><td class="text-muted">User</td><td>{{ order.first_name or order.user_id }} (@{{ order.username or '—' }})</td></tr>
+    <tr><td class="text-muted">Product</td><td>{{ order.product_name }}</td></tr>
+    <tr><td class="text-muted">Quantity</td><td>{{ order.quantity }}</td></tr>
+    <tr><td class="text-muted">Amount</td><td>{{ fmt_inr(order.credits_used) }}</td></tr>
+    <tr><td class="text-muted">Status</td><td>
+      {% if order.status == 'delivered' %}<span class="badge badge-green">✅ Delivered</span>
+      {% elif order.status == 'pending' %}<span class="badge badge-yellow">⏳ Pending</span>
+      {% elif order.status == 'cancelled' %}<span class="badge badge-red">❌ Cancelled</span>
+      {% else %}<span class="badge badge-gray">{{ order.status }}</span>{% endif %}
+    </td></tr>
+    <tr><td class="text-muted">Created</td><td>{{ order.created_at or '—' }}</td></tr>
+  </table>
+  {% if order.delivery_data %}
+  <hr class="divider">
+  <div class="card-title">🔑 Delivered Keys</div>
+  <pre style="background:var(--bg); padding:12px; border-radius:6px; border:1px solid var(--border); font-size:13px; overflow-x:auto; word-break:break-all; white-space:pre-wrap">{{ order.delivery_data }}</pre>
+  {% endif %}
+</div>
+<div>
+  {% if order.status == 'pending' %}
+  <div class="card">
+    <div class="card-title" style="color:var(--warn)">⚡ Deliver This Order</div>
+    <form method="POST" action="/admin/orders/{{ order.id }}/deliver">
+      <div class="form-group">
+        <label>Keys / Credentials to send to user</label>
+        <textarea name="delivery_data" rows="6" placeholder="Paste keys here...&#10;one per line"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">✅ Mark as Delivered & Send to User</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:var(--danger)">Cancel Order</div>
+    <p class="text-muted" style="margin-bottom:12px; font-size:13px">This will cancel the order. Credits are NOT automatically refunded.</p>
+    <form method="POST" action="/admin/orders/{{ order.id }}/cancel">
+      <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Cancel order #{{ order.id }}?')">❌ Cancel Order</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="card">
+    <p class="text-muted">No actions available for {{ order.status }} orders.</p>
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

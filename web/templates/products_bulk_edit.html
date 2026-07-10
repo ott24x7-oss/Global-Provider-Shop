@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Bulk Edit Products - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Bulk Edit Products{% endblock %}
+{% block content %}
+
+<style>
+  .be-table td { vertical-align:middle; }
+  .be-table input[type=text], .be-table input[type=number], .be-table select { width:100%; }
+  .be-logo { width:30px; height:30px; border-radius:6px; object-fit:contain; background:#fff; padding:2px; flex:none; }
+  .be-emoji { width:30px; height:30px; border-radius:6px; background:#1b2330; display:none; align-items:center; justify-content:center; font-size:18px; flex:none; }
+  .be-name { min-width:220px; }
+  .be-main td { border-bottom:0; }
+  .be-desc-row td { padding-top:0; border-top:0; padding-bottom:14px; }
+  .be-desc-row label { display:block; margin-bottom:3px; }
+  .be-desc-row textarea { width:100%; resize:vertical; font-family:inherit; font-size:13px; }
+</style>
+
+<div class="page-head">
+  <div>
+    <h2>Bulk edit {{ products|length }} product(s)</h2>
+    <p>Edit name, price, category, delivery, description and visibility in one table, then save them all at once.</p>
+  </div>
+  <div class="toolbar" style="margin-bottom:0">
+    <a href="/admin/products" class="btn btn-ghost btn-sm"><i class="fa fa-arrow-left"></i> Back to products</a>
+  </div>
+</div>
+
+<div class="card">
+  <form method="POST" action="/admin/products/bulk-edit">
+    <input type="hidden" name="ids" value="{% for p in products %}{{ p.id }}{% if not loop.last %},{% endif %}{% endfor %}">
+    <div class="table-wrap">
+      <table class="be-table">
+        <tr>
+          <th>Logo</th><th>Emoji</th><th class="be-name">Name</th><th>Price ₹</th>
+          <th>Category</th><th>Delivery</th><th>Active</th>
+        </tr>
+        {% for p in products %}
+        <tr class="be-main">
+          <td>
+            <img src="{{ product_logo(p.name) }}" class="be-logo" alt="" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
+            <span class="be-emoji">{{ p.emoji }}</span>
+          </td>
+          <td><input type="text" name="emoji_{{ p.id }}" value="{{ p.emoji }}" maxlength="8" style="width:54px; text-align:center"></td>
+          <td class="be-name">
+            <input type="text" name="name_{{ p.id }}" value="{{ p.name }}" required>
+            <span class="text-muted" style="font-size:11px">#{{ p.id }}</span>
+          </td>
+          <td><input type="number" name="price_{{ p.id }}" value="{{ p.price }}" min="0" style="width:96px"></td>
+          <td>
+            <select name="category_{{ p.id }}">
+              {% for k,v in categories.items() %}
+              <option value="{{ k }}" {% if k == p.category %}selected{% endif %}>{{ cat_label(v) }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td>
+            <select name="delivery_{{ p.id }}">
+              <option value="auto" {% if p.delivery_type == 'auto' %}selected{% endif %}>Auto</option>
+              <option value="manual" {% if p.delivery_type == 'manual' %}selected{% endif %}>Manual</option>
+            </select>
+          </td>
+          <td style="text-align:center">
+            <input type="checkbox" name="active_{{ p.id }}" {% if p.active %}checked{% endif %}>
+          </td>
+        </tr>
+        <tr class="be-desc-row">
+          <td colspan="7">
+            <label class="text-muted" style="font-size:11px">Description — {{ p.name }} <span style="opacity:.55">#{{ p.id }}</span></label>
+            <textarea name="description_{{ p.id }}" rows="2" placeholder="Short description shown to customers…">{{ p.description or '' }}</textarea>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="toolbar" style="margin-top:14px">
+      <button class="btn btn-primary"><i class="fa fa-floppy-disk"></i> Save all changes</button>
+      <a href="/admin/products" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

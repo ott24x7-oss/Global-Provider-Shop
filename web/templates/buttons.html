@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Inline Buttons - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Inline Buttons{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>Inline buttons</h2>
+    <p>Rename and recolor the buttons customers see in the bot. Blank label = keep the bot default.</p>
+  </div>
+</div>
+
+<div class="card">
+  <p class="text-muted" style="margin-bottom:14px">
+    Telegram supports <b>4 button colors</b>: Primary (blue), Success (green), Danger (red), Neutral (gray) — custom/hex colors aren't possible on Telegram buttons.
+    Changes apply to every button that uses the same action, and take effect after the customer reopens the bot.
+  </p>
+  <form method="POST" action="/admin/buttons">
+    <div class="table-wrap">
+      <table>
+        <tr><th>Button</th><th>Label (blank = default)</th><th>Color</th></tr>
+        {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.default }}</strong><br><span class="text-muted">{{ r.desc }}</span></td>
+          <td><input name="label_{{ r.cb }}" value="{{ r.label }}" placeholder="{{ r.default }}" autocomplete="off"
+                     style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box"></td>
+          <td>
+            <select name="style_{{ r.cb }}" style="padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit">
+              <option value=""        {% if not r.style %}selected{% endif %}>Default (auto)</option>
+              <option value="primary" {% if r.style=='primary' %}selected{% endif %}>Primary (blue)</option>
+              <option value="success" {% if r.style=='success' %}selected{% endif %}>Success (green)</option>
+              <option value="danger"  {% if r.style=='danger' %}selected{% endif %}>Danger (red)</option>
+              <option value="none"    {% if r.style=='none' %}selected{% endif %}>Neutral (gray)</option>
+            </select>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    <button class="btn btn-primary" style="margin-top:14px"><i class="fa fa-floppy-disk"></i> Save buttons</button>
+  </form>
+  <form method="POST" action="/admin/buttons/reset" style="margin-top:10px">
+    <button class="btn btn-danger btn-sm"><i class="fa fa-rotate-left"></i> Reset all to default</button>
+  </form>
+</div>
+
+{% endblock %}

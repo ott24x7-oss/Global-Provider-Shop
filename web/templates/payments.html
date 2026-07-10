@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Payments - Global Provider Shop Admin{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h2>Payments</h2>
+    <p>Verify wallet top-ups and payment requests. UTR/transaction IDs are searchable.</p>
+  </div>
+  <a href="/admin/payment-methods" class="btn btn-primary btn-sm"><i class="fa fa-building-columns"></i> Manage methods</a>
+</div>
+
+<div class="card">
+  <form class="toolbar" method="GET" action="/admin/payments">
+    <div class="filter-tabs">
+      <a href="/admin/payments?status=pending{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='pending' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Pending {{ counts.pending }}</a>
+      <a href="/admin/payments?status=approved{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='approved' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Approved {{ counts.approved }}</a>
+      <a href="/admin/payments?status=rejected{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='rejected' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Rejected {{ counts.rejected }}</a>
+      <a href="/admin/payments?status=all{% if search %}&q={{ search }}{% endif %}" class="btn {% if status=='all' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">All {{ counts.all }}</a>
+    </div>
+    <div class="spacer"></div>
+    <input type="hidden" name="status" value="{{ status }}">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search ID, user, username, UTR" style="max-width:300px">
+    <button class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Search</button>
+    <a href="/admin/payments" class="btn btn-ghost btn-sm">Reset</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>ID</th><th>User</th><th>Credits</th><th>Amount</th><th>Method</th><th>Txn/UTR</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      {% for p in payments %}
+      <tr>
+        <td class="mono">#{{ p.id }}</td>
+        <td>{{ p.first_name or p.user_id }}<br><span class="text-muted">#{{ p.user_id }}</span></td>
+        <td><strong>{{ p.amount_credits }}</strong></td>
+        <td>{{ p.amount or '-' }}</td>
+        <td>{{ p.method_name or '-' }}</td>
+        <td class="mono">{{ p.utr or '-' }}</td>
+        <td>
+          {% if p.status == 'approved' %}<span class="badge badge-green">Approved</span>
+          {% elif p.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+          {% elif p.status == 'rejected' %}<span class="badge badge-red">Rejected</span>
+          {% else %}<span class="badge badge-gray">{{ p.status }}</span>{% endif %}
+        </td>
+        <td class="text-muted">{{ p.created_at[:16] if p.created_at else '-' }}</td>
+        <td>
+          {% if p.status == 'pending' %}
+          <form method="POST" action="/admin/payments/{{ p.id }}/approve" style="display:inline">
+            <button class="btn btn-primary btn-xs">Approve</button>
+          </form>
+          <form method="POST" action="/admin/payments/{{ p.id }}/reject" style="display:inline">
+            <button class="btn btn-danger btn-xs" onclick="return confirm('Reject payment #{{ p.id }}?')">Reject</button>
+          </form>
+          {% else %}
+          <span class="text-muted">Done</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="text-muted">No payments found.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+{% endblock %}

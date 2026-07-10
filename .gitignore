@@ -1,0 +1,17 @@
+_migration_backup/
+__pycache__/
+*.pyc
+*.pyo
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/stock/
+token.json
+credentials.json
+.env
+logs/
+railway_final/__pycache__/
+railway_final/data/*.db
+railway_final/data/*.db-wal
+railway_final/data/*.db-shm
+railway_final/stock/*.txt

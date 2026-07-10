@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Subscription — Global Provider Shop Admin{% endblock %}
+{% block page_title %}Subscription{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Subscription</h2>
+    <p>Your rental plan, renewal date &amp; billing portal for this deployment.</p>
+  </div>
+</div>
+
+{% if not configured %}
+  <div class="card" style="max-width:640px">
+    <div class="section-title"><i class="fa fa-circle-info" style="color:var(--info)"></i> Not licence-managed</div>
+    <p class="text-muted">This deployment runs <b>standalone</b> — no rental subscription is configured, so there's nothing to pay here. If you rent this bot from a provider, they set a licence key and this page then shows your plan and renewal date.</p>
+  </div>
+{% else %}
+  {% set st = lic.status or 'unknown' %}
+  {% if lic.locked %}
+    <div class="alert alert-error"><i class="fa fa-lock"></i> Your admin is currently <b>locked</b> because the subscription has lapsed. Renew below to restore full access — your customer-facing bot keeps running in the meantime.</div>
+  {% endif %}
+
+  <div class="card" style="max-width:680px">
+    <div class="flex items-center" style="justify-content:space-between; gap:12px; margin-bottom:2px">
+      <div class="section-title" style="margin-bottom:0"><i class="fa fa-id-badge" style="color:var(--accent)"></i> Rental status</div>
+      {% if st == 'active' %}<span class="badge badge-green"><i class="fa fa-circle-check"></i> Active</span>
+      {% elif st == 'grace' %}<span class="badge badge-yellow"><i class="fa fa-hourglass-half"></i> Grace period</span>
+      {% elif lic.locked %}<span class="badge badge-red"><i class="fa fa-lock"></i> Locked</span>
+      {% else %}<span class="badge badge-gray"><i class="fa fa-circle"></i> {{ st|capitalize }}</span>{% endif %}
+    </div>
+    <hr class="divider">
+    <table style="min-width:0">
+      {% if lic.business %}<tr><td class="text-muted">Licence holder</td><td style="text-align:right;font-weight:700">{{ lic.business }}</td></tr>{% endif %}
+      {% if lic.plan %}<tr><td class="text-muted">Plan</td><td style="text-align:right;font-weight:700">{{ lic.plan }}</td></tr>{% endif %}
+      {% if lic.product %}<tr><td class="text-muted">Product</td><td style="text-align:right;font-weight:700">{{ lic.product }}</td></tr>{% endif %}
+      {% if lic.next_due %}<tr><td class="text-muted">Next renewal</td><td style="text-align:right;font-weight:700">{{ lic.next_due }}{% if lic.days_to_due is not none %} <span class="text-muted" style="font-weight:500">({% if lic.days_to_due >= 0 %}in {{ lic.days_to_due }} days{% else %}{{ -lic.days_to_due }} days overdue{% endif %})</span>{% endif %}</td></tr>{% endif %}
+      {% if lic.checked_at %}<tr><td class="text-muted">Last checked</td><td style="text-align:right" class="mono text-muted">{{ lic.checked_at }}</td></tr>{% endif %}
+    </table>
+    {% if lic.message %}<div class="alert alert-info mt-4" style="margin-bottom:0"><i class="fa fa-circle-info"></i> {{ lic.message }}</div>{% endif %}
+    <div class="flex gap-2 mt-4" style="flex-wrap:wrap">
+      {% if lic.renew_url %}<a class="btn btn-primary" href="{{ lic.renew_url }}" target="_blank" rel="noopener"><i class="fa fa-credit-card"></i> Pay / Renew in advance</a>{% endif %}
+      <a class="btn btn-info" href="/admin/subscription/portal"><i class="fa fa-arrow-up-right-from-square"></i> Open billing portal</a>
+    </div>
+    <p class="text-muted" style="font-size:12px;margin-top:14px">Your customer-facing bot &amp; store keep running normally even if a rent payment is late — only this admin panel locks if the subscription lapses past the grace period.{% if lic.support %} Questions? Contact <b>{{ lic.support }}</b>.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}
