@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}Global Provider Shop Admin{% endblock %}</title>
+<title>{% block title %}{{ brand }} Admin{% endblock %}</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -317,7 +317,7 @@ textarea { resize:vertical; min-height:110px; font-family:"SF Mono", Consolas, m
 <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
 <nav class="sidebar">
   <div class="sidebar-brand">
-    <div class="brand-row"><span class="brand-mark"><i class="fa fa-store"></i></span><span>Global Provider Shop</span></div>
+    <div class="brand-row"><span class="brand-mark"><i class="fa fa-store"></i></span><span>{{ brand }}</span></div>
     <p>Bot operations dashboard</p>
   </div>
   <div class="nav-section">

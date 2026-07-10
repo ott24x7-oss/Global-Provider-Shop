@@ -1,5 +1,5 @@
 """
-web_admin.py — Admin Web Panel for Global Provider Shop Bot
+web_admin.py — Admin Web Panel (brand set via WEBAPP_BRAND)
 Access: https://your-railway-url.railway.app/admin
 Set ADMIN_SECRET in Railway variables to protect it.
 """
@@ -59,10 +59,12 @@ def _license_gate():
 @app.context_processor
 def _inject_license_flags():
     # Drives the sidebar "Subscription" link — shown only on rented (licence-managed) deploys.
+    # `brand` powers all admin brand text — set WEBAPP_BRAND in Railway to rename the whole panel.
+    brand = (os.environ.get("WEBAPP_BRAND", "") or "").strip() or "Shop"
     try:
-        return {"license_managed": license_client.configured()}
+        return {"license_managed": license_client.configured(), "brand": brand}
     except Exception:
-        return {"license_managed": False}
+        return {"license_managed": False, "brand": brand}
 
 # Harden the session cookie: HTTPS-only, not readable by JS, blocks cross-site POST (CSRF).
 app.config.update(
@@ -210,10 +212,11 @@ def upi_pay_redirect():
     from urllib.parse import urlencode
     from markupsafe import escape
     pa = request.args.get("pa", "").strip()
-    pn = request.args.get("pn", "Global Provider Shop").strip()
+    _brand = (os.environ.get("WEBAPP_BRAND", "") or "").strip() or "Shop"
+    pn = request.args.get("pn", _brand).strip()
     am = request.args.get("am", "").strip()
     cu = request.args.get("cu", "INR").strip()
-    tn = request.args.get("tn", "Global Provider Shop Top-Up").strip()
+    tn = request.args.get("tn", _brand + " Top-Up").strip()
     if "@" not in pa or (am and not re.match(r"^\d+(\.\d{1,2})?$", am)):
         return Response("Invalid UPI parameters", status=400)
     upi = "upi://pay?" + urlencode({"pa": pa, "pn": pn, "am": am, "cu": cu, "tn": tn})
@@ -2288,7 +2291,7 @@ h1{font-size:22px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
 </style></head><body>
 <div class="wrap">
  <section class="hero">
-  <div class="hero-top"><div class="logo">G</div><div><h1>Global Provider Shop <span class="b">PAY</span></h1><div class="hero-sub">Secure checkout — pay &amp; we auto-confirm.</div></div></div>
+  <div class="hero-top"><div class="logo">{{ brand[0]|upper }}</div><div><h1>{{ brand }} <span class="b">PAY</span></h1><div class="hero-sub">Secure checkout — pay &amp; we auto-confirm.</div></div></div>
   <div class="amount-box"><small>AMOUNT TO PAY</small><div class="big-amt">&#8377;{{ d.amount_inr }}</div>
    {% if d.amount_usd %}<div class="usd">&#8776; ${{ d.amount_usd }} for USDT / Binance</div>{% endif %}
    {% if d.note %}<div class="note">{{ d.note }}</div>{% endif %}</div>
@@ -2311,7 +2314,7 @@ h1{font-size:22px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
      <div class="proof-card" id="proofCard"><div class="tick">&#9989;</div><div class="paid-stamp">PAID</div>
        <div class="big-amt" style="font-size:34px">&#8377;{{ d.amount_inr }}</div>
        {% if d.note %}<div class="note">{{ d.note }}</div>{% endif %}
-       <div class="pmeta">Payment verified &middot; Global Provider Shop</div><div class="ptime" id="ptime"></div></div>
+       <div class="pmeta">Payment verified &middot; {{ brand }}</div><div class="ptime" id="ptime"></div></div>
      <button class="btn btn-green" onclick="dlProof()">&#11015;&#65039; Download proof (full page)</button>
      <div class="row2">{% if tg %}<a class="btn btn-blue" href="https://t.me/{{ tg }}" target="_blank">&#9992; Tell Admin</a>{% endif %}{% if wa %}<a class="btn" style="background:linear-gradient(135deg,#19d66b,#01a84f)" href="https://wa.me/{{ wa }}" target="_blank">&#128172; WhatsApp</a>{% endif %}</div>
    </div>
@@ -2364,7 +2367,7 @@ tick();setInterval(tick,1000);{% endif %}
 </script></body></html>"""
 
 _PAYLINKS_ADMIN_HTML = """{% extends "base.html" %}
-{% block title %}Payment Links - Global Provider Shop Admin{% endblock %}
+{% block title %}Payment Links - {{ brand }} Admin{% endblock %}
 {% block page_title %}Payment Links{% endblock %}
 {% block content %}
 <div class="page-head"><div><h2>Payment links</h2><p>Custom-amount links for external sales. Create new ones from the bot: <b>/admin &rarr; 💳 Payment Link</b>.</p></div></div>

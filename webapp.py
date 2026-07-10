@@ -104,7 +104,7 @@ def _branding():
     g = db.get_setting
     logo_fn = g("brand_logo")
     return {
-        "name":       g("brand_name") or "",
+        "name":       g("brand_name") or WEBAPP_BRAND or "",
         "tagline":    g("brand_tagline") or "",
         "hero_title": g("brand_hero_title") or "Premium OTT & Software",
         "hero_sub":   g("brand_hero_sub") or "Instant Delivery · 24×7",
