@@ -27,7 +27,7 @@
     <div class="grid" id="grid">
       {% for p in products %}
       <a class="card prod" data-name="{{ p.name|lower }}" data-price="{{ p.price }}" href="/product/{{ p.id }}/{{ p.slug }}">
-        <div class="thumb">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy" width="52" height="52">{% else %}{{ p.emoji }}{% endif %}</div>
+        <div class="media">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>{{ p.emoji }}</span>{% endif %}</div>
         <span class="cat">{{ p.category_name }}</span>
         <h3>{{ p.name }}</h3>
         {% if p.desc %}<p class="desc">{{ p.desc }}</p>{% endif %}

@@ -41,7 +41,7 @@
     <div class="grid">
       {% for p in featured %}
       <a class="card" href="/product/{{ p.id }}/{{ p.slug }}">
-        <div class="thumb">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy" width="52" height="52">{% else %}{{ p.emoji }}{% endif %}</div>
+        <div class="media">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>{{ p.emoji }}</span>{% endif %}</div>
         <span class="cat">{{ p.category_name }}</span>
         <h3>{{ p.name }}</h3>
         <div class="row"><span class="price">{{ p.price|inr }} <small>≈{{ p.price|usd }}</small></span><span class="pill">{{ p.delivery }}</span></div>
