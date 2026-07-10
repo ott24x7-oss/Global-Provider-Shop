@@ -20,3 +20,7 @@ railway_final/stock/*.txt
 .venv_test/
 .claude/
 data/uploads/
+
+# AI skill tooling (installed via `skills add`) — dev-only, not app code
+.agents/
+skills-lock.json
