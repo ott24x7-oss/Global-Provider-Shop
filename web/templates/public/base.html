@@ -189,6 +189,8 @@
   nav.links a.nl:hover{color:var(--text);background:var(--hi)}
   .menu-btn{display:none;background:var(--surface);border:1px solid var(--edge);color:var(--text);
        font-size:20px;cursor:pointer;width:44px;height:44px;border-radius:12px;box-shadow:var(--neu-out-sm)}
+  /* right-side header actions — shown only on mobile (theme toggle + menu) */
+  .nav-actions{display:none;align-items:center;gap:10px}
 
   /* ═══════════════ HERO ═══════════════ */
   .hero{padding:64px 0 56px;text-align:center;position:relative}
@@ -346,6 +348,7 @@
   @media(max-width:820px){.fcols{grid-template-columns:1fr 1fr}.fcols>div:first-child{grid-column:1/-1}}
   @media(max-width:760px){
     nav.links{display:none}
+    .nav-actions{display:flex}
     .menu-btn{display:grid;place-items:center}
     .hero{padding:70px 0 50px}
     .cta-band{padding:36px 22px}
@@ -456,7 +459,10 @@
       <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"><span class="knob"><span class="moon">🌙</span><span class="sun">☀️</span></span></button>
       {% if bot_url %}<a class="btn sm" href="{{ bot_url }}" rel="nofollow" style="margin-left:6px">🛍 Shop on Telegram</a>{% endif %}
     </nav>
-    <button class="menu-btn" aria-label="Menu" onclick="openMenu()">☰</button>
+    <div class="nav-actions">
+      <button class="theme-toggle mtoggle" onclick="toggleTheme()" aria-label="Toggle light / dark theme"><span class="knob"><span class="moon">🌙</span><span class="sun">☀️</span></span></button>
+      <button class="menu-btn" aria-label="Menu" onclick="openMenu()">☰</button>
+    </div>
   </div>
 </header>
 
