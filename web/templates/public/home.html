@@ -2,8 +2,39 @@
 {% block content %}
 <section class="hero">
   <div class="wrap">
-    <div class="hero-box">
-      <span class="eyebrow">✦ Premium digital subscriptions</span>
+    {# ═══ DESKTOP — Design 4: text + stats left, glowing "N+ services" ring right ═══ #}
+    <div class="hero-d">
+      <div class="hero-d-txt">
+        <span class="eyebrow"><i class="livedot"></i> Live store · Instant digital delivery</span>
+        <h1>{{ hero_title.split(' ')[:-2]|join(' ') }} <span class="g">{{ hero_title.split(' ')[-2:]|join(' ') }}</span></h1>
+        <p class="sub">{{ hero_sub }}</p>
+        <div class="cta">
+          <a class="btn" href="/products">Browse Products →</a>
+          {% if bot_url %}<a class="btn ghost" href="{{ bot_url }}" rel="nofollow">🛍 Shop on Telegram</a>{% endif %}
+        </div>
+        <div class="stats hero-d-stats">
+          <div class="st"><b>{{ total }}+</b><span>Products</span></div>
+          <div class="st"><b>{{ nav_cats|length }}</b><span>Categories</span></div>
+          <div class="st"><b>24×7</b><span>Support</span></div>
+          <div class="st"><b>UPI</b><span>Cards / Crypto</span></div>
+        </div>
+      </div>
+      <div class="hero-d-art" aria-hidden="true">
+        <div class="ring">
+          <div class="ring-in">
+            <b>{{ total }}+</b>
+            <span>Premium Services</span>
+            <em>All in One Store</em>
+          </div>
+        </div>
+        <a class="ring-cart" href="/products" aria-label="Browse products"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
+      </div>
+    </div>
+
+    {# ═══ MOBILE — distinct: glowing "N+ services" badge on top, then centered text ═══ #}
+    <div class="hero-m">
+      <div class="hero-m-orb"><b>{{ total }}+</b><span>Premium<br>Services</span></div>
+      <span class="eyebrow"><i class="livedot"></i> Instant digital delivery</span>
       <h1>{{ hero_title.split(' ')[:-2]|join(' ') }} <span class="g">{{ hero_title.split(' ')[-2:]|join(' ') }}</span></h1>
       <p class="sub">{{ hero_sub }}</p>
       <div class="cta">
@@ -11,14 +42,72 @@
         {% if bot_url %}<a class="btn ghost" href="{{ bot_url }}" rel="nofollow">🛍 Shop on Telegram</a>{% endif %}
       </div>
       <div class="stats">
-        <div class="st"><b>{{ total }}+</b><span>Products in stock</span></div>
-        <div class="st"><b>~60s</b><span>Avg delivery</span></div>
-        <div class="st"><b>24×7</b><span>Human support</span></div>
-        <div class="st"><b>⚡</b><span>Instant delivery</span></div>
+        <div class="st"><b>{{ total }}+</b><span>Products</span></div>
+        <div class="st"><b>{{ nav_cats|length }}</b><span>Categories</span></div>
+        <div class="st"><b>24×7</b><span>Support</span></div>
+        <div class="st"><b>UPI</b><span>Crypto</span></div>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  /* live-status green dot in the eyebrow */
+  .eyebrow .livedot{width:7px;height:7px;border-radius:50%;background:#37d39a;
+       box-shadow:0 0 8px #37d39a;display:inline-block;flex:none}
+  /* default (mobile-first): show mobile hero, hide desktop hero */
+  .hero-d{display:none}
+  .hero-m{display:block;text-align:center}
+  /* ─── MOBILE hero: glowing services badge on top ─── */
+  .hero-m-orb{position:relative;width:150px;height:150px;margin:0 auto 22px;border-radius:50%;
+       display:grid;place-items:center;text-align:center;
+       background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 66%)}
+  .hero-m-orb::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;
+       background:conic-gradient(from 200deg,transparent,var(--accent) 30%,var(--accent2) 50%,transparent 60%,var(--accent) 95%,transparent);
+       -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+       mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+       filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 70%,transparent));animation:ringspin 9s linear infinite}
+  .hero-m-orb b{font-family:var(--font-display);font-size:36px;font-weight:800;line-height:1;
+       background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-m-orb span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:5px;line-height:1.2}
+
+  /* ─── DESKTOP hero (Design 4) ─── */
+  @media(min-width:920px){
+    .hero{text-align:left;padding:52px 0 60px}
+    .hero-m{display:none}
+    .hero-d{display:grid;grid-template-columns:1.06fr .94fr;gap:36px;align-items:center}
+    .hero-d .eyebrow{margin-bottom:20px}
+    .hero-d h1{font-size:clamp(38px,4.3vw,58px);margin:0 0 16px;max-width:none}
+    .hero-d .sub{margin:0 0 26px;max-width:520px}
+    .hero-d .cta{justify-content:flex-start}
+    .hero-d-stats{grid-template-columns:repeat(4,auto);justify-content:start;gap:12px;margin-top:32px;max-width:none}
+    .hero-d-stats .st{min-width:94px;text-align:left}
+  }
+  /* the glowing ring */
+  .hero-d-art{position:relative;display:grid;place-items:center;min-height:430px}
+  .ring{position:relative;width:min(400px,30vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+       background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%)}
+  .ring::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;
+       background:conic-gradient(from 200deg,transparent 0%,color-mix(in srgb,var(--accent) 92%,#fff) 22%,var(--accent2) 40%,transparent 55%,transparent 78%,var(--accent) 96%,transparent);
+       -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+       mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+       filter:drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 70%,transparent));animation:ringspin 9s linear infinite}
+  .ring::after{content:"";position:absolute;inset:15%;border-radius:50%;border:1px solid var(--edge);opacity:.4}
+  .ring-in{text-align:center;z-index:1}
+  .ring-in b{display:block;font-family:var(--font-display);font-weight:800;font-size:clamp(44px,4.6vw,68px);line-height:1;
+       background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ring-in span{display:block;font-family:var(--font-display);font-weight:700;font-size:clamp(15px,1.5vw,19px);margin-top:8px}
+  .ring-in em{display:block;color:var(--muted);font-style:normal;font-size:13px;margin-top:4px}
+  .ring-cart{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;
+       display:grid;place-items:center;color:var(--btn-text);border:1px solid rgba(255,255,255,.4);
+       background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff),var(--accent2));
+       box-shadow:0 10px 26px -4px color-mix(in srgb,var(--accent2) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.6),
+                  0 0 26px color-mix(in srgb,var(--accent) 60%,transparent);animation:cartpulse 2.6s ease-in-out infinite}
+  .ring-cart svg{width:26px;height:26px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  @keyframes ringspin{to{transform:rotate(360deg)}}
+  @keyframes cartpulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
+  @media(prefers-reduced-motion:reduce){.ring::before,.ring-cart,.hero-m-orb::before{animation:none}}
+</style>
 
 <section>
   <div class="wrap">
