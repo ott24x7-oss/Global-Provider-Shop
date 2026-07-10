@@ -41,13 +41,18 @@
   </div>
 </section>
 <style>
-  @media(max-width:720px){
-    .pdp{grid-template-columns:1fr!important;gap:18px!important}
+  @media(max-width:720px){.pdp{grid-template-columns:1fr!important}}
+  @media(max-width:600px){
+    .pdp{grid-template-columns:1fr!important;gap:14px!important}
     /* compact banner image so price + Buy CTA sit near the top */
-    .pdp-media{aspect-ratio:16/10;max-height:280px}
-    .pdp h1{font-size:23px!important;margin:10px 0 4px!important}
-    .pdp .price{font-size:27px!important}
-    .btn-buy{max-width:none}
+    .pdp-media{aspect-ratio:4/3;max-height:230px;border-radius:16px}
+    .pdp-media img{padding:18px}
+    .pdp h1{font-size:20px!important;margin:8px 0 4px!important}
+    .pdp .price{font-size:23px!important}
+    .pdp .price small{font-size:13px!important}
+    .pdp ul{font-size:13px;gap:6px!important;margin-bottom:18px!important}
+    .btn-buy{max-width:none;font-size:15px;padding:13px 20px}
+    .breadcrumb{font-size:12px;margin-bottom:14px}
   }
 </style>
 {% endblock %}
