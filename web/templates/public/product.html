@@ -40,5 +40,14 @@
     {% endif %}
   </div>
 </section>
-<style>@media(max-width:720px){.pdp{grid-template-columns:1fr!important}}</style>
+<style>
+  @media(max-width:720px){
+    .pdp{grid-template-columns:1fr!important;gap:18px!important}
+    /* compact banner image so price + Buy CTA sit near the top */
+    .pdp-media{aspect-ratio:16/10;max-height:280px}
+    .pdp h1{font-size:23px!important;margin:10px 0 4px!important}
+    .pdp .price{font-size:27px!important}
+    .btn-buy{max-width:none}
+  }
+</style>
 {% endblock %}

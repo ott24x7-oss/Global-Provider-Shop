@@ -2,34 +2,23 @@
 {% block content %}
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow">✦ Premium digital subscriptions</span>
-    <h1>{{ hero_title.split(' ')[:-2]|join(' ') }} <span class="g">{{ hero_title.split(' ')[-2:]|join(' ') }}</span></h1>
-    <p class="sub">{{ hero_sub }}</p>
-    <div class="cta">
-      <a class="btn" href="/products">Browse Products →</a>
-      {% if bot_url %}<a class="btn ghost" href="{{ bot_url }}" rel="nofollow">🛍 Shop on Telegram</a>{% endif %}
-    </div>
-    <div class="stats">
-      <div class="st"><b>{{ total }}+</b><span>Products in stock</span></div>
-      <div class="st"><b>~60s</b><span>Avg delivery</span></div>
-      <div class="st"><b>24×7</b><span>Human support</span></div>
-      <div class="st"><b>⚡</b><span>Instant delivery</span></div>
-    </div>
-  </div>
-</section>
-
-{% if nav_cats %}
-<section>
-  <div class="wrap">
-    <div class="sec-head"><div><h2>Shop by category</h2><p>Pick a category and start browsing.</p></div></div>
-    <div class="chips">
-      {% for c in nav_cats %}
-      <a class="chip" href="/products?cat={{ c.key }}">{{ c.emoji }} {{ c.name }} <b style="opacity:.6">{{ c.count }}</b></a>
-      {% endfor %}
+    <div class="hero-box">
+      <span class="eyebrow">✦ Premium digital subscriptions</span>
+      <h1>{{ hero_title.split(' ')[:-2]|join(' ') }} <span class="g">{{ hero_title.split(' ')[-2:]|join(' ') }}</span></h1>
+      <p class="sub">{{ hero_sub }}</p>
+      <div class="cta">
+        <a class="btn" href="/products">Browse Products →</a>
+        {% if bot_url %}<a class="btn ghost" href="{{ bot_url }}" rel="nofollow">🛍 Shop on Telegram</a>{% endif %}
+      </div>
+      <div class="stats">
+        <div class="st"><b>{{ total }}+</b><span>Products in stock</span></div>
+        <div class="st"><b>~60s</b><span>Avg delivery</span></div>
+        <div class="st"><b>24×7</b><span>Human support</span></div>
+        <div class="st"><b>⚡</b><span>Instant delivery</span></div>
+      </div>
     </div>
   </div>
 </section>
-{% endif %}
 
 <section>
   <div class="wrap">
