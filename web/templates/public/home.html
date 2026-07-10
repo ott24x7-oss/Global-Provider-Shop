@@ -29,12 +29,15 @@
     {% if featured %}
     <div class="grid">
       {% for p in featured %}
-      <a class="card" href="/product/{{ p.id }}/{{ p.slug }}">
-        <div class="media">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>{{ p.emoji }}</span>{% endif %}</div>
-        <span class="cat">{{ p.category_name }}</span>
-        <h3>{{ p.name }}</h3>
+      <article class="card">
+        <a class="card-link" href="/product/{{ p.id }}/{{ p.slug }}">
+          <div class="media">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>{{ p.emoji }}</span>{% endif %}</div>
+          <span class="cat">{{ p.category_name }}</span>
+          <h3>{{ p.name }}</h3>
+        </a>
         <div class="row"><span class="price">{{ p.price|inr }} <small>≈{{ p.price|usd }}</small></span><span class="pill">{{ p.delivery }}</span></div>
-      </a>
+        {% if bot_url %}<a class="btn buy-mini" href="{{ bot_url }}?start=buy_{{ p.id }}" rel="nofollow"><svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg> Buy now</a>{% else %}<a class="btn buy-mini" href="/product/{{ p.id }}/{{ p.slug }}">View product</a>{% endif %}
+      </article>
       {% endfor %}
     </div>
     {% else %}

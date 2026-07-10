@@ -271,6 +271,12 @@
   .price small{color:var(--muted);font-weight:600;font-size:12px;margin-left:4px}
   .pill{font-size:11px;font-weight:700;color:var(--accent);padding:5px 11px;border-radius:999px;
        background:var(--surface);box-shadow:var(--neu-out-sm)}
+  /* clickable top area of a product card (image + name link to the detail page) */
+  .card-link{display:flex;flex-direction:column;gap:11px}
+  /* compact "Buy now" CTA on product cards */
+  .card .buy-mini{width:100%;justify-content:center;gap:7px;margin-top:3px;padding:11px 14px;
+       font-size:13.5px;border-radius:12px}
+  .card .buy-mini .svg-ic{width:16px;height:16px}
 
   /* ═══════════════ FEATURE CARDS — neumorphism ═══════════════ */
   .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
@@ -390,6 +396,9 @@
     .price small{font-size:9.5px;margin-left:2px}
     .pill{font-size:9.5px;padding:3px 8px;white-space:nowrap}
     .card .row{flex-direction:column;align-items:flex-start;gap:5px}
+    .card-link{gap:7px}
+    .card .buy-mini{padding:9px 8px;font-size:12px;border-radius:11px;gap:5px}
+    .card .buy-mini .svg-ic{width:14px;height:14px}
     /* feature + faq cards compact */
     .features{gap:10px}
     .feat{padding:16px 15px;border-radius:15px}
