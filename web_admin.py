@@ -196,6 +196,14 @@ try:
 except Exception as e:
     print(f"WebApp blueprint not registered: {e}")
 
+# Public SEO website (home, /products, /product/<id>, /about, /faq, sitemap, robots).
+# Owns "/", so the admin lives under /admin.
+try:
+    from public_site import bp as public_bp
+    app.register_blueprint(public_bp)
+except Exception as e:
+    print(f"Public site blueprint not registered: {e}")
+
 # ── UPI tap-to-pay redirect: https -> upi://pay (Telegram can't link upi:// directly) ──
 @app.route("/upi")
 def upi_pay_redirect():
@@ -557,9 +565,8 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated
 
-@app.route("/")
-def root():
-    return redirect(url_for("dashboard"))
+# "/" is served by the public_site blueprint (the marketing website).
+# The admin dashboard lives at /admin.
 
 _LOGIN_FAILS = {}   # client-ip -> [fail_count, window_start]  (in-memory brute-force guard)
 

@@ -15,3 +15,6 @@ railway_final/data/*.db
 railway_final/data/*.db-wal
 railway_final/data/*.db-shm
 railway_final/stock/*.txt
+
+.venv/
+.venv_test/

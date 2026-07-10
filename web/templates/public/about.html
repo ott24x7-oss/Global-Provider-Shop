@@ -1,0 +1,32 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section>
+  <div class="wrap prose">
+    <div class="breadcrumb"><a href="/">Home</a> / About</div>
+    <h1>About {{ brand }}</h1>
+    <p>{{ brand }} is a trusted digital store for premium OTT streaming and software subscriptions.
+       We help thousands of customers get genuine accounts and licenses at the best prices — delivered
+       instantly and backed by real 24×7 support.</p>
+
+    <h2>What we offer</h2>
+    <ul>
+      <li>Streaming & entertainment subscriptions</li>
+      <li>Music, cloud and productivity tools</li>
+      <li>AI, design, development and learning platforms</li>
+      <li>And more — added regularly based on demand</li>
+    </ul>
+
+    <h2>Why customers trust us</h2>
+    <ul>
+      <li><b>Instant delivery</b> — most orders are delivered automatically after payment.</li>
+      <li><b>Genuine products</b> — every subscription is real and warranty-backed for its term.</li>
+      <li><b>Secure payments</b> — UPI, Binance/USDT and PayPal, auto-verified.</li>
+      <li><b>Always available</b> — our team is on Telegram 24×7.</li>
+    </ul>
+
+    <h2>Get started</h2>
+    <p>Browse our <a href="/products" style="color:var(--accent)">full catalog</a> and check out securely
+       inside our Telegram bot.{% if bot_url %} <a href="{{ bot_url }}" rel="nofollow" style="color:var(--accent)">Open {{ brand }} on Telegram →</a>{% endif %}</p>
+  </div>
+</section>
+{% endblock %}

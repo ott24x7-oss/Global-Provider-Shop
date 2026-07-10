@@ -1,0 +1,80 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <h1>{{ hero_title.split(' ')[:-2]|join(' ') }} <span class="g">{{ hero_title.split(' ')[-2:]|join(' ') }}</span></h1>
+    <p class="sub">{{ hero_sub }}</p>
+    <div class="cta">
+      <a class="btn" href="/products">Browse Products</a>
+      {% if bot_url %}<a class="btn ghost" href="{{ bot_url }}" rel="nofollow">Open on Telegram</a>{% endif %}
+    </div>
+    <div class="badges">
+      <span>⚡ Instant delivery</span>
+      <span>✅ Genuine accounts</span>
+      <span>🛡️ Warranty included</span>
+      <span>💬 24×7 support</span>
+    </div>
+  </div>
+</section>
+
+{% if nav_cats %}
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div><h2>Shop by Category</h2><p>Find exactly what you need</p></div></div>
+    <div class="chips">
+      {% for c in nav_cats %}
+      <a class="chip" href="/products?cat={{ c.key }}">{{ c.emoji }} {{ c.name }} <b style="opacity:.6">{{ c.count }}</b></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>Featured Products</h2><p>{{ total }} products available now</p></div>
+      <a class="btn ghost" href="/products">View all →</a>
+    </div>
+    {% if featured %}
+    <div class="grid">
+      {% for p in featured %}
+      <a class="card" href="/product/{{ p.id }}/{{ p.slug }}">
+        <div class="thumb">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy" width="52" height="52">{% else %}{{ p.emoji }}{% endif %}</div>
+        <span class="cat">{{ p.category_name }}</span>
+        <h3>{{ p.name }}</h3>
+        <div class="row"><span class="price">{{ p.price|inr }} <small>≈{{ p.price|usd }}</small></span><span class="pill">{{ p.delivery }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--muted)">Products are being added — check back shortly, or open our Telegram bot.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div><h2>Why {{ brand }}?</h2></div></div>
+    <div class="features">
+      <div class="feat"><div class="ic">⚡</div><h3>Instant Delivery</h3><p>Auto-delivery the moment your payment is verified. No waiting.</p></div>
+      <div class="feat"><div class="ic">✅</div><h3>Genuine & Guaranteed</h3><p>Real subscriptions and licenses, each backed by warranty for its full term.</p></div>
+      <div class="feat"><div class="ic">💳</div><h3>Easy Payments</h3><p>UPI, Binance/USDT and PayPal — auto-verified for a smooth checkout.</p></div>
+      <div class="feat"><div class="ic">💬</div><h3>24×7 Support</h3><p>Real humans on Telegram, ready to help with any order any time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>Ready to get started?</h2>
+      <p>Pick a product and check out securely inside our Telegram bot.</p>
+      <div class="cta" style="justify-content:center">
+        <a class="btn" href="/products">Browse Products</a>
+        {% if bot_url %}<a class="btn ghost" href="{{ bot_url }}" rel="nofollow">Open on Telegram</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

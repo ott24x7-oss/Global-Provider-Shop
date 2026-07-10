@@ -1,0 +1,22 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section>
+  <div class="wrap prose">
+    <div class="breadcrumb"><a href="/">Home</a> / Contact</div>
+    <h1>Contact {{ brand }}</h1>
+    <p>We're here to help 24×7. The fastest way to reach us is on Telegram — we usually reply within minutes.</p>
+
+    <div class="features" style="margin:26px 0">
+      {% if support %}
+      <div class="feat"><div class="ic">💬</div><h3>Telegram Support</h3><p><a href="https://t.me/{{ support }}" rel="nofollow" style="color:var(--accent)">@{{ support }}</a><br>Orders, payments, warranty & more.</p></div>
+      {% endif %}
+      {% if bot_url %}
+      <div class="feat"><div class="ic">🤖</div><h3>Our Bot</h3><p><a href="{{ bot_url }}" rel="nofollow" style="color:var(--accent)">Open {{ brand }} Bot</a><br>Browse, order and get instant delivery.</p></div>
+      {% endif %}
+      <div class="feat"><div class="ic">⏱️</div><h3>Response Time</h3><p>24×7 · usually within minutes.</p></div>
+    </div>
+
+    <p>Prefer to browse first? See our <a href="/products" style="color:var(--accent)">full product catalog</a>.</p>
+  </div>
+</section>
+{% endblock %}

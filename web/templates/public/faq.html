@@ -1,0 +1,23 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section>
+  <div class="wrap prose">
+    <div class="breadcrumb"><a href="/">Home</a> / FAQ</div>
+    <h1>Frequently Asked Questions</h1>
+    <p>Everything you need to know about ordering from {{ brand }}.</p>
+    <div style="margin-top:24px">
+      {% for q, a in faqs %}
+      <div class="faq-item"><h3>{{ q }}</h3><p>{{ a }}</p></div>
+      {% endfor %}
+    </div>
+    <div class="cta-band" style="margin-top:34px">
+      <h2>Still have a question?</h2>
+      <p>Our team replies 24×7 on Telegram.</p>
+      <div class="cta" style="justify-content:center">
+        {% if support %}<a class="btn" href="https://t.me/{{ support }}" rel="nofollow">Message Support</a>{% endif %}
+        <a class="btn ghost" href="/products">Browse Products</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section>
+  <div class="wrap">
+    <div class="breadcrumb"><a href="/">Home</a> / Products{% if active_cat %} / {{ products[0].category_name if products else active_cat }}{% endif %}</div>
+    <div class="sec-head"><div><h2>{{ page_title }}</h2><p>{{ products|length }} product{{ '' if products|length==1 else 's' }} available</p></div></div>
+    <div class="chips">
+      <a class="chip {{ 'active' if not active_cat }}" href="/products">All</a>
+      {% for c in nav_cats %}
+      <a class="chip {{ 'active' if active_cat==c.key }}" href="/products?cat={{ c.key }}">{{ c.emoji }} {{ c.name }}</a>
+      {% endfor %}
+    </div>
+    {% if products %}
+    <div class="grid">
+      {% for p in products %}
+      <a class="card" href="/product/{{ p.id }}/{{ p.slug }}">
+        <div class="thumb">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy" width="52" height="52">{% else %}{{ p.emoji }}{% endif %}</div>
+        <span class="cat">{{ p.category_name }}</span>
+        <h3>{{ p.name }}</h3>
+        {% if p.desc %}<p class="desc">{{ p.desc }}</p>{% endif %}
+        <div class="row"><span class="price">{{ p.price|inr }} <small>≈{{ p.price|usd }}</small></span><span class="pill">{{ p.delivery }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--muted)">No products in this category yet. <a href="/products" style="color:var(--accent)">See all products →</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

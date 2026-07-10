@@ -1,0 +1,45 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section>
+  <div class="wrap prose">
+    <div class="breadcrumb"><a href="/">Home</a> / {{ page_title }}</div>
+    <h1>{{ page_title }}</h1>
+    <p style="font-size:13px">Last updated: {{ year }}</p>
+
+    {% if body_key == "terms" %}
+      <p>By purchasing from {{ brand }} you agree to these terms.</p>
+      <h2>1. Products & Delivery</h2>
+      <p>We sell digital subscriptions and licenses. Most orders are delivered automatically after
+         payment is verified; manual items are delivered by our team, typically within minutes.</p>
+      <h2>2. Payments</h2>
+      <p>Payments are accepted via UPI, Binance/USDT and PayPal. Orders are fulfilled only after a
+         payment is confirmed. Prices are shown per product and may change without notice.</p>
+      <h2>3. Warranty & Replacements</h2>
+      <p>Each product includes a warranty for its stated duration. If a product stops working within
+         its warranty period, contact support for a replacement.</p>
+      <h2>4. Refunds</h2>
+      <p>Because products are digital and delivered instantly, refunds are provided only where a valid
+         product could not be delivered and no replacement is available.</p>
+      <h2>5. Acceptable Use</h2>
+      <p>You agree not to resell, abuse, or use products in violation of the underlying provider's terms.</p>
+      <h2>6. Contact</h2>
+      <p>Questions? Reach us{% if support %} at <a href="https://t.me/{{ support }}" rel="nofollow" style="color:var(--accent)">@{{ support }}</a>{% endif %} on Telegram.</p>
+    {% else %}
+      <p>{{ brand }} respects your privacy. This policy explains what we collect and how we use it.</p>
+      <h2>1. Information We Collect</h2>
+      <p>To process orders we may store your Telegram ID and username, order history, and wallet
+         balance. We do not collect payment card details — payments are handled by your chosen
+         provider (UPI app, Binance, PayPal).</p>
+      <h2>2. How We Use It</h2>
+      <p>Your information is used solely to deliver orders, provide support, and prevent fraud.</p>
+      <h2>3. Sharing</h2>
+      <p>We do not sell your data. Information is shared only where required to fulfill an order or by law.</p>
+      <h2>4. Data Retention</h2>
+      <p>Order records are retained for support and warranty purposes. You may request deletion of your
+         data{% if support %} via <a href="https://t.me/{{ support }}" rel="nofollow" style="color:var(--accent)">@{{ support }}</a>{% endif %}.</p>
+      <h2>5. Contact</h2>
+      <p>For any privacy request, contact us on Telegram.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
