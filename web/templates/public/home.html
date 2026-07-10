@@ -21,7 +21,7 @@
 {% if nav_cats %}
 <section>
   <div class="wrap">
-    <div class="sec-head"><div><h2>Shop by Category</h2><p>Find exactly what you need</p></div></div>
+    <div class="sec-head"><div><h2>Shop by category</h2><p>Pick a category and start browsing.</p></div></div>
     <div class="chips">
       {% for c in nav_cats %}
       <a class="chip" href="/products?cat={{ c.key }}">{{ c.emoji }} {{ c.name }} <b style="opacity:.6">{{ c.count }}</b></a>
@@ -34,7 +34,7 @@
 <section>
   <div class="wrap">
     <div class="sec-head">
-      <div><h2>Featured Products</h2><p>{{ total }} products available now</p></div>
+      <div><h2>Featured products</h2><p>Handpicked, in stock and ready for instant delivery.</p></div>
       <a class="btn ghost" href="/products">View all →</a>
     </div>
     {% if featured %}
@@ -56,12 +56,12 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div><h2>Why {{ brand }}?</h2></div></div>
+    <div class="sec-head"><div><h2>Why {{ brand }}?</h2><p>Genuine products, instant delivery, real support.</p></div></div>
     <div class="features">
-      <div class="feat"><div class="ic">⚡</div><h3>Instant Delivery</h3><p>Auto-delivery the moment your payment is verified. No waiting.</p></div>
-      <div class="feat"><div class="ic">✅</div><h3>Genuine & Guaranteed</h3><p>Real subscriptions and licenses, each backed by warranty for its full term.</p></div>
-      <div class="feat"><div class="ic">💳</div><h3>Easy Payments</h3><p>UPI, Binance/USDT and PayPal — auto-verified for a smooth checkout.</p></div>
-      <div class="feat"><div class="ic">💬</div><h3>24×7 Support</h3><p>Real humans on Telegram, ready to help with any order any time.</p></div>
+      <div class="feat"><div class="ic">⚡</div><h3>Instant delivery</h3><p>Delivered to your account or inbox within ~60 seconds of payment. No waiting.</p></div>
+      <div class="feat"><div class="ic">✅</div><h3>100% genuine</h3><p>Verified subscriptions and licence keys, each backed by a replacement warranty.</p></div>
+      <div class="feat"><div class="ic">🔒</div><h3>Secure UPI &amp; USDT</h3><p>Pay by UPI, Binance/USDT or PayPal — auto-verified, so checkout is safe and fast.</p></div>
+      <div class="feat"><div class="ic">🎧</div><h3>24×7 human support</h3><p>Real people on Telegram, ready to help with any order, any time.</p></div>
     </div>
   </div>
 </section>
