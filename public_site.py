@@ -22,7 +22,7 @@ Set SITE_URL in Railway env to your primary domain so canonical/OG/sitemap URLs 
 stable regardless of which host serves the request.
 """
 import os, time, json, html, urllib.request
-from flask import Blueprint, request, render_template, redirect, Response, abort, url_for
+from flask import Blueprint, request, render_template, redirect, Response, abort, url_for, send_file
 
 import database as db
 import config
@@ -31,6 +31,7 @@ from helpers import current_usd_to_inr
 from product_visuals import brand_of
 
 bp = Blueprint("public", __name__, template_folder="web/templates")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # ── cached bot handle (avoid a getMe network call on every page render) ──────────
 _BOT = {"user": None, "ts": 0.0}
@@ -76,6 +77,12 @@ def _brand_name():
 
 
 def _logo_url():
+    """Website logo. Uses the dedicated `site_logo` if set, else the Mini App
+    `brand_logo` as a fallback, so one upload can serve both."""
+    site = (db.get_setting("site_logo") or "").strip()
+    if site:
+        v = db.get_setting("site_logo_v") or "1"
+        return _site_url_base() + "/assets/logo?v=" + str(v)
     fn = (db.get_setting("brand_logo") or "").strip()
     if fn:
         v = db.get_setting("brand_logo_v") or "1"
@@ -283,6 +290,19 @@ def privacy():
                            body_key="privacy",
                            meta_desc="Privacy Policy for %s." % _brand_name(),
                            jsonld="", **_ctx())
+
+
+@bp.route("/assets/logo")
+def asset_logo():
+    """Serve the website logo (public). Uses site_logo, else the Mini App brand_logo."""
+    fn = (db.get_setting("site_logo") or db.get_setting("brand_logo") or "").strip()
+    if fn:
+        for p in (fn, os.path.join(BASE_DIR, fn)):
+            if os.path.exists(p):
+                resp = send_file(p)
+                resp.headers["Cache-Control"] = "public, max-age=300"
+                return resp
+    return Response(status=404)
 
 
 @bp.route("/robots.txt")

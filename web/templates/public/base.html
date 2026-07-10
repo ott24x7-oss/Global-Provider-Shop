@@ -150,6 +150,7 @@
        font-weight:900;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 90%,#fff),var(--accent2));
        box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 14px -4px color-mix(in srgb,var(--accent2) 60%,transparent)}
   .logo img.mark{object-fit:cover}
+  .brandlogo{height:40px;width:auto;max-width:210px;object-fit:contain;display:block}
   nav.links{display:flex;gap:8px;align-items:center}
   nav.links a.nl{color:var(--muted);font-weight:600;font-size:14.5px;padding:9px 14px;border-radius:11px;transition:.16s}
   nav.links a.nl:hover{color:var(--text);background:var(--hi)}
@@ -280,9 +281,8 @@
 
 <header class="site">
   <div class="wrap navbar">
-    <a class="logo" href="/">
-      {% if logo %}<img class="mark" src="{{ logo }}" alt="{{ brand }} logo" width="38" height="38">{% else %}<span class="mark">{{ brand[0]|upper }}</span>{% endif %}
-      <span>{{ brand }}</span>
+    <a class="logo" href="/" aria-label="{{ brand }}">
+      {% if logo %}<img class="brandlogo" src="{{ logo }}" alt="{{ brand }}">{% else %}<span class="mark">{{ brand[0]|upper }}</span><span>{{ brand }}</span>{% endif %}
     </a>
     <nav class="links">
       <a class="nl" href="/products">Products</a>
@@ -315,9 +315,8 @@
   <div class="wrap">
     <div class="fcols">
       <div>
-        <a class="logo" href="/" style="margin-bottom:16px">
-          {% if logo %}<img class="mark" src="{{ logo }}" alt="{{ brand }} logo" width="38" height="38">{% else %}<span class="mark">{{ brand[0]|upper }}</span>{% endif %}
-          <span>{{ brand }}</span>
+        <a class="logo" href="/" style="margin-bottom:16px" aria-label="{{ brand }}">
+          {% if logo %}<img class="brandlogo" src="{{ logo }}" alt="{{ brand }}">{% else %}<span class="mark">{{ brand[0]|upper }}</span><span>{{ brand }}</span>{% endif %}
         </a>
         <p>{{ tagline }}. Instant delivery, genuine subscriptions and 24×7 support.</p>
       </div>

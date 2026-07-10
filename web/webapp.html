@@ -722,8 +722,8 @@
     var t=$('topbar'); if(!t) return;
     t.innerHTML =
       '<button class="tb-logo" data-go="home" aria-label="Home">'
-        +(BRAND.logo?'<span class="tb-badge"><img src="'+esc(BRAND.logo)+'" alt="" onerror="var b=this.closest(\'.tb-badge\');if(b)b.style.display=\'none\'"></span>':'<span class="tb-badge"><img src="/static/logo.png?v=1" alt="" onerror="var b=this.closest(\'.tb-badge\');if(b)b.style.display=\'none\'"></span>')
-        +'<span class="tb-word">'+(BRAND.name?esc(BRAND.name):'Global Provider Shop')+'</span></button>'
+        +'<img class="tb-logoimg" style="height:34px;width:auto;max-width:170px;object-fit:contain;display:block" src="'+esc(BRAND.logo||'/static/logo.png?v=1')+'" alt="'+esc(BRAND.name||'Shop')+'" onerror="this.onerror=null;this.src=\'/static/logo.png?v=1\'">'
+      +'</button>'
       +'<div class="tb-sp"></div>'
       +'<button class="tb-wal" data-go="wallet" aria-label="Wallet">'+svg('wallet')+'<span>'+inr(balance())+'</span></button>'
       +'<button class="tb-bell" data-go="profile" aria-label="Profile">'+svg('bell')+'<i class="tb-dot"></i></button>';

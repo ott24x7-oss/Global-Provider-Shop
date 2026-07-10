@@ -6,7 +6,7 @@
 <div class="page-head">
   <div>
     <h2>White-label branding</h2>
-    <p>Customize the Mini App logo, name, colors, hero text, and support link. Changes apply the next time the Mini App is opened.</p>
+    <p>Customize logos (Mini App &amp; website), name, colors, hero text, and support link. Changes apply the next time the Mini App is opened / the website is refreshed.</p>
   </div>
   <a href="/webapp" target="_blank" class="btn btn-ghost btn-sm"><i class="fa fa-external-link-alt"></i> Preview Mini App</a>
 </div>
@@ -19,12 +19,21 @@
       <input name="brand_name" value="{{ v.brand_name }}" placeholder="My Store" maxlength="40"></div>
     <div class="form-group"><label>Tagline <span class="text-muted">(optional)</span></label>
       <input name="brand_tagline" value="{{ v.brand_tagline }}" placeholder="Your store, 24×7" maxlength="60"></div>
-    <div class="form-group"><label>Logo</label>
-      {% if v.has_logo %}
-      <div style="margin-bottom:8px"><img src="/webapp/api/brand/logo?v={{ v.logo_v }}" alt="Current logo" style="height:46px;max-width:220px;object-fit:contain;background:#0f1420;border:1px solid var(--line);border-radius:10px;padding:5px 10px"></div>
-      {% endif %}
-      <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-      <div class="text-muted" style="font-size:12px;margin-top:5px">Wide transparent PNG recommended. Appears in the Mini App header and splash. Leave empty to keep the current one.</div>
+    <div class="grid-2">
+      <div class="form-group"><label>Mini App logo <span class="text-muted">(280×80)</span></label>
+        {% if v.has_logo %}
+        <div style="margin-bottom:8px"><img src="/webapp/api/brand/logo?v={{ v.logo_v }}" alt="Current Mini App logo" style="height:46px;max-width:220px;object-fit:contain;background:#0f1420;border:1px solid var(--line);border-radius:10px;padding:5px 10px"></div>
+        {% endif %}
+        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <div class="text-muted" style="font-size:12px;margin-top:5px">Shown in the Mini App header &amp; splash. Wide transparent PNG, 280×80.</div>
+      </div>
+      <div class="form-group"><label>Website logo <span class="text-muted">(280×80)</span></label>
+        {% if v.has_site_logo %}
+        <div style="margin-bottom:8px"><img src="/assets/logo?v={{ v.site_logo_v }}" alt="Current website logo" style="height:46px;max-width:220px;object-fit:contain;background:#0f1420;border:1px solid var(--line);border-radius:10px;padding:5px 10px"></div>
+        {% endif %}
+        <input type="file" name="site_logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <div class="text-muted" style="font-size:12px;margin-top:5px">Shown in the public website header/footer. Falls back to the Mini App logo if empty.</div>
+      </div>
     </div>
   </div>
 

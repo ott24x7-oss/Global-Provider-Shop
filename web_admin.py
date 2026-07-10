@@ -1591,11 +1591,28 @@ def branding():
                 app_db.set_setting("brand_logo_v", str(int(app_db.get_setting("brand_logo_v", "1") or "1") + 1))
             except Exception:
                 app_db.set_setting("brand_logo_v", "2")
-        flash("Branding saved. Reopen the Mini App to see changes.", "success")
+        # Website logo (public site header/footer + OG image). Separate from the Mini
+        # App logo; the website falls back to the Mini App logo if this is unset.
+        sf = request.files.get("site_logo")
+        if sf and sf.filename:
+            ext = os.path.splitext(sf.filename)[1].lower()
+            if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
+                ext = ".png"
+            os.makedirs(os.path.join(BASE_DIR, "images"), exist_ok=True)
+            rel = "images/site_logo" + ext
+            sf.save(os.path.join(BASE_DIR, rel))
+            app_db.set_setting("site_logo", rel)
+            try:
+                app_db.set_setting("site_logo_v", str(int(app_db.get_setting("site_logo_v", "1") or "1") + 1))
+            except Exception:
+                app_db.set_setting("site_logo_v", "2")
+        flash("Branding saved. Reopen the Mini App / refresh the website to see changes.", "success")
         return redirect(url_for("branding"))
     v = {k: (app_db.get_setting(k, "") or "") for k in _BRAND_KEYS}
     v["has_logo"] = bool(app_db.get_setting("brand_logo"))
     v["logo_v"] = app_db.get_setting("brand_logo_v", "1")
+    v["has_site_logo"] = bool(app_db.get_setting("site_logo"))
+    v["site_logo_v"] = app_db.get_setting("site_logo_v", "1")
     return render_template("branding.html", v=v)
 
 # ══════════════════════════════════════════════════
