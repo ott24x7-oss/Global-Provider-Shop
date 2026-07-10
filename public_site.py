@@ -21,7 +21,7 @@ Domains (both point to this one Railway service):
 Set SITE_URL in Railway env to your primary domain so canonical/OG/sitemap URLs are
 stable regardless of which host serves the request.
 """
-import os, time, json, html, urllib.request
+import os, re, time, json, html, urllib.request
 from flask import Blueprint, request, render_template, redirect, Response, abort, url_for, send_file
 
 import database as db
@@ -169,6 +169,25 @@ def _slug(name):
     return s.strip("-") or "item"
 
 
+# Strip leading bullet chars / dashes / a few common leading emoji from a line.
+_LEAD_JUNK = re.compile(r'^[\s•\-–—*·▪●◦‣>»›✅✔☑📦🔹🔸▶►🟢🎯👉]+')
+
+
+def _desc_lines(desc):
+    """Split a product description into individual bullet lines. Admins separate
+    points with '•' (or newlines); we render each as its own list item so a long
+    description reads as a clean list instead of a wall of text."""
+    if not desc:
+        return []
+    out = []
+    for chunk in str(desc).replace("\r", "").split("\n"):
+        for seg in chunk.split("•"):
+            seg = _LEAD_JUNK.sub("", seg).strip()
+            if seg:
+                out.append(seg)
+    return out
+
+
 def _categories_with_counts():
     prods = _pub_products()
     counts = {}
@@ -255,6 +274,7 @@ def product(pid, slug=None):
     related = [x for x in _pub_products() if x["category"] == p["category"] and x["id"] != pid][:4]
     return render_template("public/product.html",
                            p=p, related=related, page_title=p["name"],
+                           desc_lines=_desc_lines(p["desc"]),
                            meta_desc=desc[:300], jsonld=ld, **_ctx())
 
 

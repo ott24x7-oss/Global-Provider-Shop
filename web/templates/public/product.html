@@ -10,9 +10,13 @@
         <h1 class="pdp-title">{{ p.name }}</h1>
         <div class="price pdp-price">{{ p.price|inr }} <small>≈{{ p.price|usd }}</small></div>
         {% if bot_url %}<a class="btn btn-buy" href="{{ bot_url }}" rel="nofollow">🛍 Buy Now on Telegram</a>{% endif %}
-        {% if p.desc %}
+        {% if desc_lines %}
         <div class="pdesc-wrap">
-          <p class="pdesc" id="pdesc">{{ p.desc }}</p>
+          {% if desc_lines|length > 1 %}
+          <ul class="pdesc" id="pdesc">{% for line in desc_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+          {% else %}
+          <p class="pdesc pdesc-p" id="pdesc">{{ desc_lines[0] }}</p>
+          {% endif %}
           <button type="button" class="readmore" id="readmoreBtn" onclick="toggleDesc()">Read more <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </div>
         {% endif %}
@@ -55,9 +59,15 @@
   .pdp-price small{font-size:15px}
   /* description with Read-more + soft fade */
   .pdesc-wrap{margin:16px 0 4px;max-width:640px}
-  .pdesc{color:var(--muted);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
-       -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
-  .pdesc.open{-webkit-line-clamp:unset;display:block;-webkit-mask-image:none;mask-image:none}
+  /* premium bullet list — one point per line, accent dot marker + soft fade */
+  .pdesc{color:var(--muted);list-style:none;display:grid;gap:10px;max-height:236px;overflow:hidden;
+       -webkit-mask-image:linear-gradient(180deg,#000 76%,transparent);mask-image:linear-gradient(180deg,#000 76%,transparent)}
+  .pdesc.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+  .pdesc li{position:relative;padding-left:20px;font-size:14.5px;line-height:1.55}
+  .pdesc li::before{content:"";position:absolute;left:1px;top:9px;width:7px;height:7px;border-radius:50%;
+       background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 7px color-mix(in srgb,var(--accent) 55%,transparent)}
+  .pdesc-p{display:block;padding-left:0}
+  .pdesc-p::before{display:none}
   .readmore{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--accent);cursor:pointer;
        font-family:var(--font-display);font-weight:700;font-size:14px;padding:6px 0 2px;margin-bottom:16px}
   .readmore svg{width:15px;height:15px;transition:transform .25s ease}
@@ -74,7 +84,8 @@
     .pdp-price{font-size:25px}
     .pdp-price small{font-size:13px}
     .btn-buy{max-width:none;font-size:15px;padding:14px 20px}
-    .pdesc{font-size:13.5px}
+    .pdesc{gap:9px}
+    .pdesc li{font-size:13px}
     .pdp-feats li{font-size:13px;gap:9px}
     .pdp-feats li .svg-ic{width:18px;height:18px}
     .breadcrumb{font-size:12px;margin-bottom:14px}
