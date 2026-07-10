@@ -1557,8 +1557,8 @@ def payment_method_update(mid):
             ext = os.path.splitext(f.filename)[1].lower()
             if ext not in (".jpg", ".jpeg", ".png", ".webp"):
                 ext = ".jpg"
-            rel = "images/pm_%d_qr%s" % (mid, ext)
-            os.makedirs(os.path.join(BASE_DIR, "images"), exist_ok=True)
+            rel = "data/uploads/pm_%d_qr%s" % (mid, ext)
+            os.makedirs(os.path.join(BASE_DIR, "data", "uploads"), exist_ok=True)
             f.save(os.path.join(BASE_DIR, rel))
             app_db.set_payment_method_qr(mid, rel)
             flash("QR image uploaded.", "success")
@@ -1583,8 +1583,8 @@ def branding():
             ext = os.path.splitext(f.filename)[1].lower()
             if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
                 ext = ".png"
-            os.makedirs(os.path.join(BASE_DIR, "images"), exist_ok=True)
-            rel = "images/brand_logo" + ext
+            os.makedirs(os.path.join(BASE_DIR, "data", "uploads"), exist_ok=True)
+            rel = "data/uploads/brand_logo" + ext
             f.save(os.path.join(BASE_DIR, rel))
             app_db.set_setting("brand_logo", rel)
             try:
@@ -1598,8 +1598,8 @@ def branding():
             ext = os.path.splitext(sf.filename)[1].lower()
             if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
                 ext = ".png"
-            os.makedirs(os.path.join(BASE_DIR, "images"), exist_ok=True)
-            rel = "images/site_logo" + ext
+            os.makedirs(os.path.join(BASE_DIR, "data", "uploads"), exist_ok=True)
+            rel = "data/uploads/site_logo" + ext
             sf.save(os.path.join(BASE_DIR, rel))
             app_db.set_setting("site_logo", rel)
             try:

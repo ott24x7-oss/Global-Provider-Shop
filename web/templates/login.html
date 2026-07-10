@@ -4,28 +4,62 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Login — Global Provider Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('admin-theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <style>
-:root { --bg:#eef1f7; --box:#ffffff; --box2:#f3f6fc; --line:#d9dfea; --text:#1e2734; --muted:#5d6b7e; --accent:#2f6bff; --input:#eef2f9; --err:#c0303a; color-scheme:light; }
-:root[data-theme="dark"] { --bg:#111c30; --box:#1a2640; --box2:#15203a; --line:#2c3b59; --text:#e7edf8; --muted:#9aa8c2; --accent:#5b9bff; --input:#0f1a2e; --err:#ff8585; color-scheme:dark; }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background: radial-gradient(120% 480px at 50% 0%, rgba(59,123,255,.12), transparent 70%), var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; min-height: 100vh; transition: background-color .28s ease, color .28s ease; }
-.login-box { background: linear-gradient(180deg,var(--box),var(--box2)); border: 1px solid var(--line); border-radius: 16px; padding: 40px; width: 100%; max-width: 380px; box-shadow: 0 24px 60px rgba(20,30,60,.18), inset 0 1px 0 rgba(255,255,255,.05); }
-.logo { text-align: center; margin-bottom: 28px; }
-.logo h1 { font-size: 24px; color: var(--accent); } .logo p { color: var(--muted); font-size: 14px; margin-top: 4px; }
-.form-group { margin-bottom: 16px; }
-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-input[type=password] { width: 100%; background: var(--input); border: 1px solid var(--line); color: var(--text); padding: 11px 14px; border-radius: 8px; font-size: 14px; outline: none; box-shadow: inset 0 1px 2px rgba(15,23,42,.07); }
-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,107,255,.18); }
-button { width: 100%; background: linear-gradient(135deg,#3b7bff,#2056d8); color: #fff; border: none; padding: 12px; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 10px 24px rgba(47,107,255,.3); }
-button:hover { filter: brightness(1.07); }
-.error { background: rgba(229,72,77,.14); border: 1px solid rgba(229,72,77,.32); color: var(--err); padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; }
+:root { --bg:#e9edf4; --box:#ffffff; --box2:#f3f6fc; --line:#d9dfea; --text:#1e2734; --muted:#5d6b7e;
+  --brand:#FBBF24; --brand2:#F97316; --accent:#d97706; --err:#c0303a;
+  --input-bg:#f1f4fb; --input-bg-focus:#ffffff; --input-edge:#d3dbe9;
+  --input-shadow:inset 2px 2px 5px rgba(174,188,212,.55), inset -2px -2px 4px rgba(255,255,255,.92);
+  --focus:rgba(217,119,6,.22); --btn-ink:#3a2600; color-scheme:light; }
+:root[data-theme="dark"] { --bg:#0f1522; --box:#161d2d; --box2:#131a28; --line:#283248; --text:#e7edf8; --muted:#9aa8c2;
+  --brand:#FBBF24; --brand2:#F97316; --accent:#fbbf24; --err:#ff8585;
+  --input-bg:#0e1728; --input-bg-focus:#101b2e; --input-edge:#2c3850;
+  --input-shadow:inset 2px 2px 6px rgba(0,0,0,.5), inset -1px -1px 3px rgba(255,255,255,.03);
+  --focus:rgba(251,191,36,.28); --btn-ink:#2a1c00; color-scheme:dark; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Plus Jakarta Sans',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:radial-gradient(130% 520px at 50% 0%, color-mix(in srgb,var(--brand) 14%,transparent), transparent 70%),
+             radial-gradient(90% 420px at 100% 100%, color-mix(in srgb,var(--brand2) 10%,transparent), transparent 65%), var(--bg);
+  color:var(--text); display:flex; align-items:center; justify-content:center; min-height:100vh;
+  transition:background-color .28s ease, color .28s ease; }
+.login-box { background:linear-gradient(180deg,var(--box),var(--box2)); border:1px solid var(--line);
+  border-radius:22px; padding:42px 38px; width:100%; max-width:390px;
+  box-shadow:0 30px 70px rgba(20,30,60,.22), inset 0 1px 0 rgba(255,255,255,.5); }
+.logo { text-align:center; margin-bottom:30px; }
+.logo .mark { width:60px; height:60px; border-radius:18px; margin:0 auto 14px; display:grid; place-items:center;
+  font-size:28px; background:linear-gradient(160deg,#ffe7a8,var(--brand) 45%,var(--brand2)); color:var(--btn-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 12px 26px -8px color-mix(in srgb,var(--brand2) 65%,transparent); }
+.logo h1 { font-family:'Sora',sans-serif; font-size:22px; letter-spacing:-.01em; }
+.logo p { color:var(--muted); font-size:14px; margin-top:5px; }
+.form-group { margin-bottom:18px; }
+label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:8px; }
+input[type=password] { width:100%; background:var(--input-bg); border:1px solid var(--input-edge); color:var(--text);
+  padding:14px 16px; border-radius:14px; font-size:15px; font-family:inherit; outline:none;
+  box-shadow:var(--input-shadow); transition:border-color .16s, box-shadow .16s, background .16s; }
+input[type=password]::placeholder { color:var(--muted); opacity:.7; }
+input[type=password]:focus { border-color:var(--accent); background:var(--input-bg-focus);
+  box-shadow:var(--input-shadow), 0 0 0 3px var(--focus); }
+button { position:relative; width:100%; margin-top:8px; cursor:pointer; color:var(--btn-ink);
+  font-family:'Sora',sans-serif; font-weight:700; font-size:15px; padding:15px; border-radius:14px;
+  border:1px solid rgba(255,255,255,.42);
+  background:linear-gradient(180deg,#fff0c2 0%,var(--brand) 46%,var(--brand2) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 6px rgba(120,60,0,.22),
+             0 10px 22px -6px color-mix(in srgb,var(--brand2) 60%,transparent), 0 2px 4px rgba(0,0,0,.2);
+  transition:transform .12s, filter .12s; }
+button:hover { transform:translateY(-2px); filter:brightness(1.04); }
+button:active { transform:translateY(1px); box-shadow:inset 0 2px 6px rgba(90,45,0,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+.error { background:rgba(229,72,77,.14); border:1px solid rgba(229,72,77,.32); color:var(--err);
+  padding:11px 15px; border-radius:12px; font-size:14px; margin-bottom:18px; }
 </style>
 </head>
 <body>
 <div class="login-box">
   <div class="logo">
-    <h1>🛒 Global Provider Shop</h1>
+    <div class="mark">🛍️</div>
+    <h1>Global Provider Shop</h1>
     <p>Admin Web Panel</p>
   </div>
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
