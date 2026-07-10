@@ -130,6 +130,8 @@ def _logo_domain(name):
 def _pub_products():
     """Active, in-stock-or-manual products for public display."""
     import stock_manager as sm
+    ver = db.get_setting("prod_img_ver", "1") or "1"
+    base = _site_url_base()
     out = []
     for p in db.get_products():
         if not p.get("active", 1):
@@ -139,7 +141,12 @@ def _pub_products():
             stock = sm.get_stock_count(p.get("stock_file") or "")
             if (stock or 0) <= 0:
                 continue  # hide sold-out auto items
-        dom = _logo_domain(p["name"])
+        # Prefer an admin-uploaded product image; else fall back to the auto logo.
+        if (p.get("image_file") or "").strip():
+            logo = "%s/assets/product/%d?v=%s" % (base, p["id"], ver)
+        else:
+            dom = _logo_domain(p["name"])
+            logo = ("https://unavatar.io/%s" % dom) if dom else ""
         out.append({
             "id": p["id"],
             "name": p["name"],
@@ -148,7 +155,7 @@ def _pub_products():
             "category": p.get("category") or "other",
             "category_name": _cat_name(p.get("category") or "other"),
             "emoji": p.get("emoji") or CATEGORIES.get(p.get("category") or "other", {}).get("emoji", "🛍"),
-            "logo": ("https://unavatar.io/%s" % dom) if dom else "",
+            "logo": logo,
             "desc": (p.get("short_description") or p.get("description") or "").strip(),
             "delivery": "Instant" if auto else "Manual (fast)",
         })
@@ -302,6 +309,27 @@ def asset_logo():
         return resp
     fn = (db.get_setting("site_logo") or db.get_setting("brand_logo") or "").strip()
     if fn and fn != "db":
+        for p in (fn, os.path.join(BASE_DIR, fn)):
+            if os.path.exists(p):
+                resp = send_file(p)
+                resp.headers["Cache-Control"] = "public, max-age=300"
+                return resp
+    return Response(status=404)
+
+
+@bp.route("/assets/product/<int:pid>")
+def asset_product(pid):
+    """Serve an admin-uploaded product image (public). Stored in the DB so it
+    survives redeploys; also used by the website + Mini App product cards."""
+    a = db.get_asset("prod_img_%d" % pid)
+    if a:
+        resp = Response(a[1], mimetype=a[0])
+        resp.headers["Cache-Control"] = "public, max-age=300"
+        return resp
+    # Fallback: a file written on the volume (bot photo path)
+    row = db.get_product(pid) if hasattr(db, "get_product") else None
+    fn = (row.get("image_file") if row else "") or ""
+    if fn:
         for p in (fn, os.path.join(BASE_DIR, fn)):
             if os.path.exists(p):
                 resp = send_file(p)

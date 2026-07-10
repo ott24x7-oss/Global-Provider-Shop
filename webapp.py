@@ -195,18 +195,26 @@ def api_data():
     u = {} if guest else (db.get_user(uid) or {})
     prods = []
     brand_emojis = db.get_brand_emojis()
+    _img_ver = db.get_setting("prod_img_ver", "1") or "1"
     for p in db.get_products():
         auto = p["delivery_type"] == "auto"
         stock = sm.get_stock_count(p.get("stock_file") or "") if auto else None
         if auto and (stock or 0) <= 0:
             continue   # hide out-of-stock auto products from the Mini App (in-stock only)
         bkey = brand_of(p["name"])[0]
-        dom  = _brand_logo_domain(p["name"])
+        # Prefer an admin-uploaded product image; else fall back to the auto logo.
+        if (p.get("image_file") or "").strip():
+            _logo = "/assets/product/%d?v=%s" % (p["id"], _img_ver)
+            _logo2 = ""
+        else:
+            dom = _brand_logo_domain(p["name"])
+            _logo = ("https://unavatar.io/" + dom) if dom else ""
+            _logo2 = ("https://www.google.com/s2/favicons?sz=128&domain=" + dom) if dom else ""
         prods.append({
             "id": p["id"], "name": p["name"],
             "emoji": brand_emojis.get(bkey) or (p.get("emoji") or ""),
-            "logo":  ("https://unavatar.io/" + dom) if dom else "",
-            "logo2": ("https://www.google.com/s2/favicons?sz=128&domain=" + dom) if dom else "",
+            "logo":  _logo,
+            "logo2": _logo2,
             "price": p["price"], "category": p.get("category", "other"),
             "delivery_type": p["delivery_type"],
             "stock": stock if stock is not None else -1,

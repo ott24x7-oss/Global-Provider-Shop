@@ -1245,6 +1245,49 @@ def product_detail(pid):
                            stock_total=total, categories=cats, page=page,
                            total_pages=max(1, (total + 49) // 50))
 
+def _bump_prod_img_ver():
+    try:
+        app_db.set_setting("prod_img_ver", str(int(app_db.get_setting("prod_img_ver", "0") or "0") + 1))
+    except Exception:
+        app_db.set_setting("prod_img_ver", "1")
+
+def _save_product_image(pid, f):
+    """Store an admin-uploaded product image. Persists in the DB (survives redeploys,
+    served to the website + Mini App) AND writes a file on the volume so the bot can
+    send it as a product photo (user_panel uses products.image_file)."""
+    ext = os.path.splitext(f.filename)[1].lower()
+    if ext not in _MIME:
+        ext = ".png"
+    data = f.read()
+    if not data:
+        return
+    app_db.set_asset("prod_img_%d" % pid, _MIME.get(ext, "image/png"), data)
+    updir = os.path.join(BASE_DIR, "data", "uploads")
+    os.makedirs(updir, exist_ok=True)
+    # drop any previous file with a different extension for this product
+    for e in _MIME:
+        if e != ext:
+            old = os.path.join(updir, "prod_%d%s" % (pid, e))
+            if os.path.exists(old):
+                try: os.remove(old)
+                except Exception: pass
+    rel = "data/uploads/prod_%d%s" % (pid, ext)
+    with open(os.path.join(BASE_DIR, rel), "wb") as out:
+        out.write(data)
+    app_db.update_product_image(pid, rel)
+    _bump_prod_img_ver()
+
+def _remove_product_image(pid):
+    app_db.delete_asset("prod_img_%d" % pid)
+    row = q1("SELECT image_file FROM products WHERE id=?", (pid,))
+    if row and row.get("image_file"):
+        fp = os.path.join(BASE_DIR, row["image_file"])
+        if os.path.exists(fp):
+            try: os.remove(fp)
+            except Exception: pass
+    app_db.update_product_image(pid, None)
+    _bump_prod_img_ver()
+
 @app.route("/admin/products/<int:pid>/edit", methods=["POST"])
 @login_required
 def product_edit(pid):
@@ -1262,6 +1305,13 @@ def product_edit(pid):
         # If switching to auto, create stock file path
         if dtype == "auto":
             _ensure_stock_file(pid, name)
+        # Product image: upload a new one, or remove the existing one.
+        if request.form.get("remove_image"):
+            _remove_product_image(pid)
+        else:
+            _f = request.files.get("image")
+            if _f and _f.filename:
+                _save_product_image(pid, _f)
         old_price = int(old_product.get("price", 0)) if old_product else None
         new_price = int(price)
         if old_price is not None and old_price != new_price:

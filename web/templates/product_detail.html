@@ -13,7 +13,7 @@
 <!-- Edit Product -->
 <div class="card">
   <div class="card-title">✏️ Edit Product</div>
-  <form method="POST" action="/admin/products/{{ product.id }}/edit">
+  <form method="POST" action="/admin/products/{{ product.id }}/edit" enctype="multipart/form-data">
     <div style="display:flex; gap:10px">
       <div class="form-group" style="width:80px">
         <label>Emoji</label>
@@ -48,6 +48,22 @@
     <div class="form-group">
       <label>Description</label>
       <textarea name="description">{{ product.description or '' }}</textarea>
+    </div>
+    <div class="form-group">
+      <label>🖼️ Product Image <span class="text-muted" style="font-weight:400">(shown on website + Mini App + bot)</span></label>
+      {% if product.image_file %}
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px">
+        <img src="/assets/product/{{ product.id }}?v={{ now().timestamp()|int }}" alt="{{ product.name }}"
+             style="width:72px; height:72px; object-fit:cover; border-radius:12px; border:1px solid var(--border); background:#fff">
+        <label style="font-weight:400; font-size:13px; margin:0">
+          <input type="checkbox" name="remove_image" value="1"> Remove current image
+        </label>
+      </div>
+      {% endif %}
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" name="image" style="color:var(--text)">
+      <p class="text-muted" style="font-size:12px; margin-top:6px">
+        PNG / JPG / WebP / SVG. Overrides the auto brand logo. If none is set, the emoji is used.
+      </p>
     </div>
     <div style="display:flex; gap:8px">
       <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save Changes</button>
