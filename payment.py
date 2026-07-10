@@ -9,7 +9,7 @@ from telegram.ext import ContextTypes
 from button_styles import StyledInlineKeyboardMarkup as InlineKeyboardMarkup
 from config import (ADMIN_IDS, ADMIN_CONTACT,
                     PAYMENT_METHOD_TYPES, PAY_PENDING, PAY_APPROVED, PAY_REJECTED, REFER_ENABLED,
-                    BINANCE_PAY_LINK)
+                    BINANCE_PAY_LINK, BRAND_NAME)
 import database as db
 import stock_manager as sm
 import supplier_client
@@ -41,7 +41,7 @@ def _amount_display(credits_inr: int) -> str:
     usd = inr_to_usd(credits_inr)
     return f"₹{credits_inr} (${usd})"
 
-def _upi_link(upi_id: str, name: str, amount_inr: int, note: str = "Global Provider Shop Payment") -> str:
+def _upi_link(upi_id: str, name: str, amount_inr: int, note: str = BRAND_NAME + " Payment") -> str:
     """Build standard UPI deep link that opens any UPI app."""
     pa = quote(upi_id)
     pn = quote(name)
@@ -374,7 +374,7 @@ async def show_payment_details(q, context, method_id):
             f"1️⃣ Tap 'Open PayPal' below\n"
             f"2️⃣ Send the amount as Friends & Family\n"
             f"   (avoids extra fees)\n"
-            f"3️⃣ Add note: Global Provider Shop Payment{extra_note}\n\n"
+            f"3️⃣ Add note: {BRAND_NAME} Payment{extra_note}\n\n"
             f"After paying, type your *PayPal Order ID* below:"
         )
         kb = [

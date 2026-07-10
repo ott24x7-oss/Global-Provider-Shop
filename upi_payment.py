@@ -12,12 +12,12 @@ import time
 from telegram import InlineKeyboardButton, Update
 from telegram.ext import ContextTypes
 from button_styles import StyledInlineKeyboardMarkup as InlineKeyboardMarkup
-from config import ADMIN_IDS, ADMIN_CONTACT, PUBLIC_BASE_URL
+from config import ADMIN_IDS, ADMIN_CONTACT, PUBLIC_BASE_URL, BRAND_NAME
 import database as db
 from helpers import fmt_price, fmt_bal, track_pay_screen
 
 TIMER_SECS = 15 * 60   # 15 minutes
-UPI_NAME   = "Global Provider Shop"
+UPI_NAME   = BRAND_NAME
 
 # ── State keys ────────────────────────────────────────────────────────────────
 UPI_STATE_KEYS = [
@@ -52,7 +52,7 @@ def _upi_pay_url(upi_id: str, amount: float) -> str:
         return None
     from urllib.parse import urlencode
     return PUBLIC_BASE_URL + "/upi?" + urlencode(
-        {"pa": upi_id, "pn": UPI_NAME, "am": f"{amount:.2f}", "cu": "INR", "tn": "Global Provider Shop Top-Up"})
+        {"pa": upi_id, "pn": UPI_NAME, "am": f"{amount:.2f}", "cu": "INR", "tn": UPI_NAME + " Top-Up"})
 
 
 def _caption(upi_id: str, inr_amount: float, display: str, time_left: str = "10 minutes") -> str:
@@ -77,7 +77,7 @@ def _upi_qr(upi_id: str, name: str, amount: float):
     from urllib.parse import quote
     import qrcode, io as _io
     payload = (f"upi://pay?pa={quote(str(upi_id))}&pn={quote(str(name))}"
-               f"&am={amount:.2f}&cu=INR&tn={quote('Global Provider Shop Top-Up')}")
+               f"&am={amount:.2f}&cu=INR&tn={quote(UPI_NAME + ' Top-Up')}")
     buf = _io.BytesIO()
     qrcode.make(payload).save(buf, format="PNG")
     buf.seek(0)

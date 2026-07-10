@@ -1574,6 +1574,8 @@ def payment_method_update(mid):
 # ══════════════════════════════════════════════════
 _BRAND_KEYS = ["brand_name", "brand_tagline", "brand_hero_title", "brand_hero_sub",
                "brand_accent", "brand_accent2", "brand_support"]
+_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+         ".webp": "image/webp", ".svg": "image/svg+xml"}
 
 @app.route("/admin/branding", methods=["GET", "POST"])
 @login_required
@@ -1584,31 +1586,28 @@ def branding():
         f = request.files.get("logo")
         if f and f.filename:
             ext = os.path.splitext(f.filename)[1].lower()
-            if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
-                ext = ".png"
-            os.makedirs(os.path.join(BASE_DIR, "data", "uploads"), exist_ok=True)
-            rel = "data/uploads/brand_logo" + ext
-            f.save(os.path.join(BASE_DIR, rel))
-            app_db.set_setting("brand_logo", rel)
-            try:
-                app_db.set_setting("brand_logo_v", str(int(app_db.get_setting("brand_logo_v", "1") or "1") + 1))
-            except Exception:
-                app_db.set_setting("brand_logo_v", "2")
+            data = f.read()
+            if data:
+                # Persist IN the DB (survives redeploys) — not the ephemeral filesystem.
+                app_db.set_asset("brand_logo", _MIME.get(ext, "image/png"), data)
+                app_db.set_setting("brand_logo", "db")
+                try:
+                    app_db.set_setting("brand_logo_v", str(int(app_db.get_setting("brand_logo_v", "1") or "1") + 1))
+                except Exception:
+                    app_db.set_setting("brand_logo_v", "2")
         # Website logo (public site header/footer + OG image). Separate from the Mini
         # App logo; the website falls back to the Mini App logo if this is unset.
         sf = request.files.get("site_logo")
         if sf and sf.filename:
             ext = os.path.splitext(sf.filename)[1].lower()
-            if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
-                ext = ".png"
-            os.makedirs(os.path.join(BASE_DIR, "data", "uploads"), exist_ok=True)
-            rel = "data/uploads/site_logo" + ext
-            sf.save(os.path.join(BASE_DIR, rel))
-            app_db.set_setting("site_logo", rel)
-            try:
-                app_db.set_setting("site_logo_v", str(int(app_db.get_setting("site_logo_v", "1") or "1") + 1))
-            except Exception:
-                app_db.set_setting("site_logo_v", "2")
+            data = sf.read()
+            if data:
+                app_db.set_asset("site_logo", _MIME.get(ext, "image/png"), data)
+                app_db.set_setting("site_logo", "db")
+                try:
+                    app_db.set_setting("site_logo_v", str(int(app_db.get_setting("site_logo_v", "1") or "1") + 1))
+                except Exception:
+                    app_db.set_setting("site_logo_v", "2")
         flash("Branding saved. Reopen the Mini App / refresh the website to see changes.", "success")
         return redirect(url_for("branding"))
     v = {k: (app_db.get_setting(k, "") or "") for k in _BRAND_KEYS}

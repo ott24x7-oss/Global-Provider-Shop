@@ -250,8 +250,13 @@ def api_data():
 @bp.route("/webapp/api/brand/logo")
 def api_brand_logo():
     """Serve the brand logo uploaded from the web admin Branding page (public)."""
+    a = db.get_asset("brand_logo")
+    if a:
+        resp = Response(a[1], mimetype=a[0])
+        resp.headers["Cache-Control"] = "public, max-age=300"
+        return resp
     fn = (db.get_setting("brand_logo") or "").strip()
-    if fn:
+    if fn and fn != "db":
         for p in (fn, os.path.join(BASE_DIR, fn)):
             if os.path.exists(p):
                 resp = send_file(p)

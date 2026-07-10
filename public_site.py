@@ -73,7 +73,7 @@ def _site_url_base():
 
 
 def _brand_name():
-    return (db.get_setting("brand_name") or WEBAPP_BRAND or "Global Provider Shop").strip()
+    return (db.get_setting("brand_name") or WEBAPP_BRAND or "Shop").strip()
 
 
 def _logo_url():
@@ -295,8 +295,13 @@ def privacy():
 @bp.route("/assets/logo")
 def asset_logo():
     """Serve the website logo (public). Uses site_logo, else the Mini App brand_logo."""
+    a = db.get_asset("site_logo") or db.get_asset("brand_logo")
+    if a:
+        resp = Response(a[1], mimetype=a[0])
+        resp.headers["Cache-Control"] = "public, max-age=300"
+        return resp
     fn = (db.get_setting("site_logo") or db.get_setting("brand_logo") or "").strip()
-    if fn:
+    if fn and fn != "db":
         for p in (fn, os.path.join(BASE_DIR, fn)):
             if os.path.exists(p):
                 resp = send_file(p)
