@@ -100,7 +100,7 @@ def _brand_name():
 
 def _branding():
     """Mini App branding — editable from the web admin (Branding page). Defaults to
-    the Global Provider Shop look so nothing changes until the admin customizes it."""
+    the default look so nothing changes until the admin customizes it."""
     g = db.get_setting
     logo_fn = g("brand_logo")
     return {
@@ -165,14 +165,16 @@ def webapp_index():
     if logo_fn:
         logo_url = "/webapp/api/brand/logo?v=" + str(db.get_setting("brand_logo_v") or "1")
     else:
-        logo_url = "/static/logo.png?v=2"
+        # No logo uploaded yet — leave empty so the splash degrades to the loading
+        # bar (never a placeholder/old-brand image). Upload a logo in /admin/branding.
+        logo_url = ""
     html = _HTML_CACHE.replace("__BRAND_LOGO__", logo_url)
     return Response(html, content_type="text/html; charset=utf-8",
                     headers={"Cache-Control": "no-store"})
 
 def _safe_api_payload(error=None):
     return jsonify(ok=True, error=error, brand=_brand_name(), rate=current_usd_to_inr(),
-                   user={"id": None, "first_name": "Global Provider Shop", "balance": 0, "guest": True},
+                   user={"id": None, "first_name": "Guest", "balance": 0, "guest": True},
                    products=[],
                    categories=[{"id": key, "name": meta.get("name", key.title()), "emoji": meta.get("emoji", "")}
                                for key, meta in CATEGORIES.items()],
@@ -228,7 +230,7 @@ def api_data():
 
     bot_url = f"https://t.me/{bot_username}" if bot_username else None
     return jsonify(ok=True, brand=_brand_name(), rate=current_usd_to_inr(),
-                   user={"id": uid, "first_name": (u.get("first_name") or "Global Provider Shop"),
+                   user={"id": uid, "first_name": (u.get("first_name") or "Guest"),
                          "balance": (get_balance(uid) if uid else 0), "guest": guest},
                    products=prods,
                    categories=categories,

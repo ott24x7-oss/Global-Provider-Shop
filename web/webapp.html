@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Global Provider Shop</title>
+<title>Shop</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -535,8 +535,8 @@
   <div id="splash" aria-hidden="true">
     <div class="sp-inner">
       <div class="sp-logo">
-        <img src="__BRAND_LOGO__" data-fb="/static/logo.png?v=2" alt="" decoding="async" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
-        <span class="sp-word" style="display:none">Global Provider Shop</span>
+        <img src="__BRAND_LOGO__" alt="" decoding="async" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';">
+        <span class="sp-word" style="display:none"></span>
       </div>
       <div class="sp-bar"><i></i></div>
       <div class="sp-text">INITIALIZING&nbsp;STORE</div>
@@ -722,7 +722,9 @@
     var t=$('topbar'); if(!t) return;
     t.innerHTML =
       '<button class="tb-logo" data-go="home" aria-label="Home">'
-        +'<img class="tb-logoimg" style="height:34px;width:auto;max-width:170px;object-fit:contain;display:block" src="'+esc(BRAND.logo||'/static/logo.png?v=2')+'" alt="'+esc(BRAND.name||'Shop')+'" onerror="this.onerror=null;this.src=\'/static/logo.png?v=2\'">'
+        +(BRAND.logo
+            ? '<img class="tb-logoimg" style="height:34px;width:auto;max-width:170px;object-fit:contain;display:block" src="'+esc(BRAND.logo)+'" alt="'+esc(BRAND.name||'Shop')+'" onerror="this.style.display=\'none\'">'
+            : '<span class="tb-word">'+esc(BRAND.name||'')+'</span>')
       +'</button>'
       +'<div class="tb-sp"></div>'
       +'<button class="tb-wal" data-go="wallet" aria-label="Wallet">'+svg('wallet')+'<span>'+inr(balance())+'</span></button>'
@@ -938,7 +940,7 @@
   }
   function renderProfile(){
     var name=(STATE.user&&STATE.user.first_name)||'Guest';
-    var uname=(STATE.user&&STATE.user.username)?('@'+STATE.user.username):'Global Provider Shop member';
+    var uname=(STATE.user&&STATE.user.username)?('@'+STATE.user.username):((BRAND.name||'')+' member').trim();
     function row(icon,t,s,right,attr){ return '<button class="prow" '+(attr||'')+'><span class="prow-ic">'+svg(icon)+'</span><span class="prow-tx"><b>'+t+'</b><i>'+s+'</i></span>'+(right?'<span class="prow-r">'+right+'</span>':'')+'<span class="prow-ar">'+svg('chevron')+'</span></button>'; }
     $('app').innerHTML =
       '<div class="pg-head"><div class="pg-tx"><h1 class="pg-t">Profile</h1><div class="pg-s">Manage your account</div></div></div>'
@@ -954,7 +956,7 @@
         + row('shield','Safety & Trust','100% secure · 24×7 support','','data-act="support"')
       +'</div>'
       +'<button class="btn signout" data-act="close">'+svg('logout')+'Close App</button>'
-      +'<div class="ver">'+esc(BRAND.name||'Global Provider Shop')+' · Mini App</div>';
+      +'<div class="ver">'+esc(BRAND.name||'Shop')+' · Mini App</div>';
     wireCommon();
     Array.prototype.forEach.call(document.querySelectorAll('[data-act="bot"]'),function(b){ b.onclick=openBot; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-act="support"]'),function(b){ b.onclick=openSupport; });
