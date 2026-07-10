@@ -344,7 +344,12 @@ def sitemap():
 
 # ── JSON-LD structured data (rich results) ───────────────────────────────────────
 def _j(obj):
-    return '<script type="application/ld+json">%s</script>' % json.dumps(obj, ensure_ascii=False)
+    # Escape the three characters that could break out of the <script> element
+    # (a product name/description containing "</script>" or "<!--"). Keeps valid
+    # JSON while preventing stored-XSS via product data injected into JSON-LD.
+    payload = (json.dumps(obj, ensure_ascii=False)
+               .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+    return '<script type="application/ld+json">%s</script>' % payload
 
 
 def _jsonld_org():
