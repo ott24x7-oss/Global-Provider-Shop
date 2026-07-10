@@ -17,10 +17,10 @@ print(f"Existing payment methods: {existing}")
 # Insert all methods from your HTML design
 methods = [
     # (method_type, display_name, value, extra_note, sort_order)
-    # ⚠️ PLACEHOLDERS — replace every value with YOUR OWN Global Provider Shop accounts
-    #    before running, or just add payment methods from the /admin panel instead.
-    ("upi_id",     "UPI — Global Provider Shop",          "YOUR_UPI_ID@bank",                             "GPay, PhonePe, Paytm, BHIM, CRED all work. INR only.", 1),
-    ("upi_id",     "UPI — Global Provider Shop Business", "YOUR_BUSINESS_UPI@bank",                        "Business UPI. GPay, PhonePe, Paytm all work.", 2),
+    # ⚠️ PLACEHOLDERS — replace every value with YOUR OWN accounts before running,
+    #    or just add payment methods from the /admin panel instead.
+    ("upi_id",     "UPI — Primary",              "YOUR_UPI_ID@bank",                             "GPay, PhonePe, Paytm, BHIM, CRED all work. INR only.", 1),
+    ("upi_id",     "UPI — Business",             "YOUR_BUSINESS_UPI@bank",                        "Business UPI. GPay, PhonePe, Paytm all work.", 2),
     ("binance",    "Binance Pay ID",              "YOUR_BINANCE_PAY_ID",                          "Use Binance app → Pay → Enter Pay ID. Any crypto.", 3),
     ("usdt_bep20", "USDT BEP20 (BSC)",           "YOUR_USDT_BEP20_ADDRESS",                      "IMPORTANT: Send ONLY on BNB Smart Chain (BEP20). Other networks = lost funds.", 4),
     ("ltc",        "Litecoin (LTC)",              "YOUR_LTC_ADDRESS",                             "Send only on Litecoin network.", 5),

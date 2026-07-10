@@ -9,6 +9,9 @@ ADMIN_IDS     = [int(x.strip()) for x in os.environ.get("ADMIN_IDS", "").split("
 ADMIN_CONTACT = os.environ.get("ADMIN_CONTACT", "globalprovidershop_admin")
 DATABASE_FILE = os.environ.get("DATABASE_FILE", "data/shop.db")
 WEBAPP_BRAND  = os.environ.get("WEBAPP_BRAND", "").strip()
+# Brand name used in bot-facing text (UPI payment notes, messages, referral text).
+# Driven by WEBAPP_BRAND so the whole bot renames from one Railway variable.
+BRAND_NAME    = WEBAPP_BRAND or "Shop"
 # Binance Pay "uni-qr" receive link (Binance app -> Pay -> Receive -> copy link),
 # e.g. https://app.binance.com/uni-qr/XXXXXXXX. When set, the Binance Pay screen
 # shows a scan-to-pay QR + a working "Open Binance App" button.

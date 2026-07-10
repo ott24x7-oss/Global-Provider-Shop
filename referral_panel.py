@@ -7,7 +7,7 @@ referral_panel.py — Refer & Earn System
 from telegram import InlineKeyboardButton
 from telegram.ext import ContextTypes
 from button_styles import StyledInlineKeyboardMarkup as InlineKeyboardMarkup
-from config import ADMIN_IDS, ADMIN_CONTACT
+from config import ADMIN_IDS, ADMIN_CONTACT, BRAND_NAME
 import database as db
 from helpers import fmt_price
 
@@ -308,7 +308,7 @@ async def admin_approve_withdrawal(q, context, wid):
             f"✅ WITHDRAWAL APPROVED!\n\n"
             f"💰 {_fmt_bal(w['amount'])} has been sent to:\n"
             f"`{w['upi_id']}`\n\n"
-            f"Thank you for referring users to Global Provider Shop! 🎉",
+            f"Thank you for referring users to {BRAND_NAME}! 🎉",
             parse_mode="Markdown")
     except: pass
 

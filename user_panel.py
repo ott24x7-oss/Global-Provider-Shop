@@ -4,7 +4,7 @@ User Panel v6 — Beautiful UI, First-timer friendly, Category-wise shop
 from telegram import Update, InlineKeyboardButton, ReplyKeyboardRemove, BotCommand, WebAppInfo
 from telegram.ext import ContextTypes
 from button_styles import StyledInlineKeyboardMarkup as InlineKeyboardMarkup
-from config import ADMIN_IDS, ADMIN_CONTACT, CATEGORIES, REFER_ENABLED, WEBAPP_URL
+from config import ADMIN_IDS, ADMIN_CONTACT, CATEGORIES, REFER_ENABLED, WEBAPP_URL, BRAND_NAME
 
 def _get_categories():
     try:
@@ -948,7 +948,7 @@ def _build_shop_page(du):
     manual_count = sum(1 for p in all_prods if p["delivery_type"] == "manual")
 
     bal  = fmt_bal(_get_bal(du["user_id"]))
-    text = (f"SHOP - Global Provider Shop Store\n"
+    text = (f"SHOP - {BRAND_NAME} Store\n"
             f"Wallet: {bal}\n\n"
             f"Choose delivery type or browse by category:")
     kb = [

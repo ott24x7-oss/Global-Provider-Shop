@@ -19,10 +19,10 @@ import json
 import asyncio
 import urllib.request
 
-from config import AI_API_KEY, AI_BASE_URL, AI_MODEL
+from config import AI_API_KEY, AI_BASE_URL, AI_MODEL, BRAND_NAME
 import database as db
 
-BRAND = "Global Provider Shop"
+BRAND = BRAND_NAME
 
 # Hard guardrail prepended to every customer-facing prompt.
 _GUARD = (

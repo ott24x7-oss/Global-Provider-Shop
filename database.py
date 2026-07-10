@@ -144,6 +144,27 @@ def delete_setting(key):
     if _settings_cache is not None:
         _settings_cache.pop(key, None)
 
+# ── Binary assets (logos) — persisted in the DB so they survive redeploys ──
+def set_asset(name, mime, data):
+    with _write_lock:
+        conn = get_db()
+        conn.execute("INSERT OR REPLACE INTO assets(name,mime,data,updated_at) VALUES(?,?,?,datetime('now'))",
+                     (name, mime, sqlite3.Binary(data)))
+        conn.commit()
+
+def get_asset(name):
+    """Return (mime, bytes) for a stored asset, or None if absent."""
+    try:
+        row = get_db().execute("SELECT mime, data FROM assets WHERE name=?", (name,)).fetchone()
+    except Exception:
+        return None
+    if not row or row["data"] is None:
+        return None
+    return (row["mime"] or "application/octet-stream", bytes(row["data"]))
+
+def delete_asset(name):
+    _exec("DELETE FROM assets WHERE name=?", (name,))
+
 # ── Supplier connection (this bot resells ANOTHER provider's catalog via their API) ──
 def get_supplier_conn():
     """Stored upstream-provider connection {url,key,name,enabled} or None."""
@@ -806,6 +827,15 @@ def init_db():
     c.execute("""CREATE TABLE IF NOT EXISTS bot_settings (
         key   TEXT PRIMARY KEY,
         value TEXT)""")
+
+    # Persistent binary assets (brand / website logos). Stored IN the DB so they
+    # survive Railway redeploys — the container filesystem is wiped on every deploy,
+    # but the DB lives on the mounted volume.
+    c.execute("""CREATE TABLE IF NOT EXISTS assets (
+        name       TEXT PRIMARY KEY,
+        mime       TEXT,
+        data       BLOB,
+        updated_at TEXT DEFAULT (datetime('now')))""")
 
     # De-dup store for IMAP-auto-verified payment emails (each email credits once)
     c.execute("""CREATE TABLE IF NOT EXISTS used_payment_emails (
