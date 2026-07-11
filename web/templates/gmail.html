@@ -41,6 +41,85 @@
   {% endif %}
 </div>
 
+<!-- Payment-email diagnostic -->
+<div class="card">
+  <div class="card-title">🔍 Payment-email diagnostic</div>
+  <p class="text-muted" style="font-size:13px;margin-bottom:12px">
+    Scans the last hour of bank / UPI / crypto / PayPal emails from every connected inbox and shows
+    exactly what the matcher reads — use this when a payment isn't auto-detecting.</p>
+  <form method="POST" action="/admin/gmail/diagnostic">
+    <div class="form-group" style="max-width:260px">
+      <label>Provider</label>
+      <select name="provider">
+        <option value="upi"{% if diag and diag.provider=='upi' %} selected{% endif %}>UPI (bank alerts)</option>
+        <option value="binance"{% if diag and diag.provider=='binance' %} selected{% endif %}>Binance / USDT</option>
+        <option value="paypal"{% if diag and diag.provider=='paypal' %} selected{% endif %}>PayPal</option>
+      </select>
+    </div>
+    <button class="btn btn-primary"><i class="fa fa-magnifying-glass"></i> Run diagnostic</button>
+  </form>
+  {% if diag %}
+  <div style="margin-top:16px">
+    <div class="text-muted" style="font-size:12.5px;margin-bottom:8px">
+      Scanned: {% if diag.sources %}{{ diag.sources|join(', ') }}{% else %}no inbox configured{% endif %}
+    </div>
+    {% for e in diag.errors %}<div style="color:#f87171;font-size:13px;margin-bottom:5px">⚠ {{ e }}</div>{% endfor %}
+    {% if diag.emails %}
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:520px">
+      <thead><tr style="text-align:left;color:var(--muted)">
+        <th style="padding:6px 8px">Time</th><th style="padding:6px 8px">From</th>
+        <th style="padding:6px 8px">Subject</th><th style="padding:6px 8px">Amount read</th></tr></thead>
+      <tbody>
+      {% for m in diag.emails %}
+        <tr style="border-top:1px solid var(--border)">
+          <td style="padding:6px 8px;white-space:nowrap">{{ m.when or '—' }}</td>
+          <td style="padding:6px 8px">{{ m.from or m.source or '' }}</td>
+          <td style="padding:6px 8px">{{ m.subject or '' }}</td>
+          <td style="padding:6px 8px;font-weight:700;color:{% if m.amount is not none %}#22c55e{% else %}var(--muted){% endif %}">{{ m.amount if m.amount is not none else '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% elif not diag.errors %}
+      <p class="text-muted" style="font-size:13px">No matching payment emails in the last hour for this provider.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- IMAP fallback -->
+<div class="card">
+  <div class="card-title">🛡 IMAP fallback — safety net</div>
+  <p class="text-muted" style="font-size:13px;margin-bottom:10px">
+    A Gmail <b>App Password</b> inbox that verifies payments whenever the Gmail API finds nothing
+    (or isn't connected). No Google verification needed and it never expires — recommended to always keep set.</p>
+  <p style="font-size:14px;margin-bottom:12px">
+    <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{% if g.imap_count %}#22c55e{% else %}#9aa4b8{% endif %};margin-right:8px"></span>
+    {% if g.imap_count %}Active — {{ g.imap_count }} inbox{{ '' if g.imap_count==1 else 'es' }} configured.{% else %}Not set.{% endif %}
+  </p>
+  <form method="POST" action="/admin/gmail/imap">
+    <div class="form-group">
+      <label>Gmail address</label>
+      <input name="imap_email" value="{{ g.imap_email }}" placeholder="you@gmail.com" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>App Password (16-char, from Google → Security → App Passwords)</label>
+      <input name="imap_app_password" type="password" autocomplete="new-password"
+             placeholder="{% if g.imap_email %}•••• •••• •••• •••• (saved — leave blank to keep){% else %}xxxx xxxx xxxx xxxx{% endif %}">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary"><i class="fa fa-save"></i> Save fallback</button>
+      {% if g.imap_email %}
+      <button name="remove_imap" value="1" class="btn btn-ghost btn-sm" style="color:#f87171"
+              onclick="return confirm('Remove the saved IMAP fallback inbox?')"><i class="fa fa-trash"></i> Remove</button>
+      {% endif %}
+    </div>
+  </form>
+  <p class="text-muted" style="font-size:12px;margin-top:10px">Tip: enable 2-Step Verification on the account first, then create an App password for "Mail".</p>
+</div>
+
 <!-- Step 1: one-time Google Cloud setup -->
 <div class="card">
   <div class="card-title">Step 1 · One-time Google setup</div>

@@ -2059,19 +2059,24 @@ def _gmail_redirect_uri():
     # is http internally. Google requires an exact-match https redirect URI.
     return "https://%s/admin/gmail/callback" % request.host
 
-@app.route("/admin/gmail")
-@login_required
-def gmail_setup():
+def _gmail_ctx():
     import gmail_api_verify as gapi
-    info = {
+    import imap_verify
+    return {
         "connected":    gapi.connected(),
         "email":        gapi.account_email(),
         "client_id":    gapi.client_id(),
         "has_secret":   bool(gapi.client_secret()),
         "has_client":   gapi.has_client(),
         "redirect_uri": _gmail_redirect_uri(),
+        "imap_email":   imap_verify.db_email(),
+        "imap_count":   imap_verify.account_count(),
     }
-    return render_template("gmail.html", g=info)
+
+@app.route("/admin/gmail")
+@login_required
+def gmail_setup():
+    return render_template("gmail.html", g=_gmail_ctx())
 
 @app.route("/admin/gmail/save", methods=["POST"])
 @login_required
@@ -2152,6 +2157,41 @@ def gmail_disconnect():
     gapi.disconnect()
     flash("Gmail disconnected. Payment auto-verify via Gmail API is now off.", "success")
     return redirect(url_for("gmail_setup"))
+
+@app.route("/admin/gmail/imap", methods=["POST"])
+@login_required
+def gmail_imap_save():
+    """Save (or remove) the IMAP app-password fallback inbox in the DB."""
+    if request.form.get("remove_imap"):
+        app_db.delete_setting("imap_email")
+        app_db.delete_setting("imap_app_password")
+        flash("IMAP fallback inbox removed.", "success")
+        return redirect(url_for("gmail_setup"))
+    email = (request.form.get("imap_email") or "").strip()
+    pw = (request.form.get("imap_app_password") or "").replace(" ", "").strip()
+    if not email:
+        flash("Enter the Gmail address of the fallback inbox.", "error")
+        return redirect(url_for("gmail_setup"))
+    app_db.set_setting("imap_email", email)
+    if pw:  # blank = keep the existing app password (the form never echoes it back)
+        app_db.set_setting("imap_app_password", pw)
+    elif not (app_db.get_setting("imap_app_password", "") or "").strip():
+        flash("Enter the 16-character App Password for this inbox.", "error")
+        return redirect(url_for("gmail_setup"))
+    flash("IMAP fallback saved — it verifies payments whenever the Gmail API finds nothing.", "success")
+    return redirect(url_for("gmail_setup"))
+
+@app.route("/admin/gmail/diagnostic", methods=["POST"])
+@login_required
+def gmail_diagnostic():
+    """Scan the last hour of payment emails for a provider and show what the matcher sees."""
+    import imap_verify
+    provider = (request.form.get("provider") or "upi").strip()
+    try:
+        diag = imap_verify.diagnose(provider, 60)
+    except Exception as e:
+        diag = {"provider": provider, "sources": [], "emails": [], "errors": [str(e)]}
+    return render_template("gmail.html", g=_gmail_ctx(), diag=diag)
 
 @app.route("/admin/offers/test", methods=["POST"])
 @login_required

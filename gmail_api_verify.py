@@ -241,3 +241,40 @@ def search(expected_amt, provider, lookback_min=20, used_ids=None):
             continue
         return {"ref": uref, "amount": amount, "from": frm, "subject": subject, "account": acct}
     return None
+
+
+def diagnose(provider, lookback_min=60):
+    """List recent sender-matching emails in the connected inbox + the amount read.
+    Mirrors imap_verify._diagnose_account for the admin diagnostic panel."""
+    cfg = imap_verify.PROVIDERS.get(provider)
+    rows = []
+    if not cfg:
+        return rows
+    svc = build_service()
+    if not svc:
+        return rows
+    hours = max(1, (int(lookback_min) + 59) // 60)
+    senders = cfg.get("senders", [])
+    from_q = " OR ".join("from:%s" % s for s in senders) if senders else ""
+    query = ("(%s) " % from_q if from_q else "") + "newer_than:%dh" % hours
+    try:
+        resp = svc.users().messages().list(userId="me", q=query, maxResults=25).execute()
+    except Exception as e:
+        raise RuntimeError("Gmail API list failed: %s" % e)
+    acct = account_email() or "gmail-api"
+    for ref in resp.get("messages", []) or []:
+        try:
+            msg = svc.users().messages().get(userId="me", id=ref["id"], format="full").execute()
+        except Exception:
+            continue
+        headers = {h["name"].lower(): h["value"] for h in msg.get("payload", {}).get("headers", [])}
+        frm = str(headers.get("from", "")).lower()
+        if senders and not any(s in frm for s in senders):
+            continue
+        subject = headers.get("subject", "")
+        text = subject + " " + _extract_body(msg.get("payload", {}))
+        ts = int(msg.get("internalDate", 0)) / 1000.0
+        rows.append({"source": acct, "from": frm[:70], "subject": subject[:90],
+                     "amount": imap_verify.find_amount(text, provider),
+                     "when": time.strftime("%H:%M", time.localtime(ts)) if ts else ""})
+    return rows

@@ -51,7 +51,8 @@ PROVIDERS = {
 
 
 def _accounts():
-    """List of (email, app_password) from env — primary + IMAP_EMAIL_2.._9."""
+    """List of (email, app_password) — env inboxes (IMAP_EMAIL[_2.._9]) plus the
+    one saved from the web admin (bot_settings: imap_email / imap_app_password)."""
     accts = []
     e, p = os.environ.get("IMAP_EMAIL"), os.environ.get("IMAP_APP_PASSWORD")
     if e and p:
@@ -60,7 +61,29 @@ def _accounts():
         e, p = os.environ.get("IMAP_EMAIL_%d" % i), os.environ.get("IMAP_APP_PASSWORD_%d" % i)
         if e and p:
             accts.append((e.strip(), p.replace(" ", "").strip()))
+    # Web-admin saved fallback inbox (stored in the DB volume, survives redeploys).
+    try:
+        import database as _db
+        de = (_db.get_setting("imap_email", "") or "").strip()
+        dp = (_db.get_setting("imap_app_password", "") or "").replace(" ", "").strip()
+        if de and dp and not any(a[0].lower() == de.lower() for a in accts):
+            accts.append((de, dp))
+    except Exception:
+        pass
     return accts
+
+
+def db_email():
+    """The Gmail address of the admin-saved IMAP fallback inbox (or '')."""
+    try:
+        import database as _db
+        return (_db.get_setting("imap_email", "") or "").strip()
+    except Exception:
+        return ""
+
+
+def account_count():
+    return len(_accounts())
 
 
 def _gmail_api():
@@ -173,6 +196,21 @@ def _body_text(msg):
     return " ".join(parts)
 
 
+def find_amount(text, provider):
+    """First amount the provider's regexes extract from `text` (any value), or None.
+    Used by the admin diagnostic to show what the matcher reads, without needing a
+    specific expected amount."""
+    cfg = PROVIDERS.get(provider)
+    if not cfg:
+        return None
+    low = text.lower()
+    for ar in cfg["amount_res"]:
+        m = re.search(ar, low, re.I)
+        if m:
+            return _num(m.group(1))
+    return None
+
+
 def match_text(text, provider, expected_amt):
     """Pure matcher (no IMAP) — returns (matched_amount, body_ref) or (None, ref). Unit-testable."""
     cfg = PROVIDERS.get(provider)
@@ -264,3 +302,79 @@ def check_payment(expected_amt, provider, lookback_min=20, used_ids=None):
             except Exception:
                 pass
     return None
+
+
+# ── Diagnostic (admin) ────────────────────────────────────────────────────────
+def _diagnose_account(M, cfg, provider, lookback_min, user):
+    """List recent sender-matching emails in one IMAP inbox + the amount read."""
+    M.select("INBOX")
+    since = (datetime.now(timezone.utc) - timedelta(minutes=lookback_min + 5)).strftime("%d-%b-%Y")
+    typ, data = M.search(None, "SINCE", since)
+    ids = data[0].split() if data and data[0] else []
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=lookback_min)
+    rows = []
+    for eid in reversed(ids[-40:]):
+        typ, md = M.fetch(eid, "(RFC822)")
+        if not md or not md[0]:
+            continue
+        msg = email.message_from_bytes(md[0][1])
+        frm = str(msg.get("From", "")).lower()
+        if not any(s in frm for s in cfg["senders"]):
+            continue
+        dt = None
+        try:
+            dt = parsedate_to_datetime(msg.get("Date"))
+            if dt is not None and dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            if dt is not None and dt < cutoff:
+                continue
+        except Exception:
+            dt = None
+        subject = str(email.header.make_header(email.header.decode_header(msg.get("Subject", ""))))
+        text = subject + " " + _body_text(msg)
+        rows.append({"source": user, "from": frm[:70], "subject": subject[:90],
+                     "amount": find_amount(text, provider),
+                     "when": dt.astimezone().strftime("%H:%M") if dt else ""})
+    return rows
+
+
+def diagnose(provider, lookback_min=60):
+    """Scan every configured inbox (Gmail API + IMAP) for recent payment emails of
+    `provider` and return what the matcher sees — for the admin diagnostic panel.
+    Does NOT filter by amount; shows the amount each email yields."""
+    cfg = PROVIDERS.get(provider)
+    out = {"provider": provider, "sources": [], "emails": [], "errors": []}
+    if not cfg:
+        out["errors"].append("Unknown provider: %s" % provider)
+        return out
+    # Source 1 — Gmail API.
+    gapi = _gmail_api()
+    if gapi:
+        label = "Gmail API (%s)" % (gapi.account_email() or "connected")
+        out["sources"].append(label)
+        try:
+            out["emails"].extend(gapi.diagnose(provider, lookback_min))
+        except Exception as e:
+            out["errors"].append("%s: %s" % (label, e))
+    # Source 2 — IMAP app-password inboxes.
+    host = os.environ.get("IMAP_HOST", "imap.gmail.com")
+    for (user, pw) in _accounts():
+        out["sources"].append("IMAP (%s)" % user)
+        try:
+            M = imaplib.IMAP4_SSL(host)
+            M.login(user, pw)
+        except Exception as e:
+            out["errors"].append("IMAP login failed for %s: %s" % (user, e))
+            continue
+        try:
+            out["emails"].extend(_diagnose_account(M, cfg, provider, lookback_min, user))
+        except Exception as e:
+            out["errors"].append("IMAP scan error on %s: %s" % (user, e))
+        finally:
+            try:
+                M.logout()
+            except Exception:
+                pass
+    if not out["sources"]:
+        out["errors"].append("No inbox configured — connect Gmail or save an IMAP fallback below.")
+    return out
