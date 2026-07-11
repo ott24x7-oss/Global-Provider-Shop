@@ -1113,7 +1113,9 @@
   function payPoll(target,onPaid,manual){
     API('/webapp/api/pay/status').then(function(r){return r.json();}).then(function(r){
       if(r&&r.ok&&typeof r.balance==='number'&&STATE.user){ STATE.user.balance=r.balance; }
-      if(balance()>=target){ stopPay(); haptic('success'); paySuccess(onPaid); }
+      // Confirmed = the reservation was consumed by a matched payment (works even for
+      // admins whose balance never moves). Balance>=target is a fallback for regular users.
+      if((r&&r.ok&&r.confirmed===true) || balance()>=target){ stopPay(); haptic('success'); paySuccess(onPaid); }
       else if(manual){ toast('Not received yet — wait a few seconds after paying, then check again'); }
       else if(Date.now()>_payDeadline){ stopPay(); var w=$('payWait'); if(w){ w.classList.add('slow'); w.innerHTML='⏳ Taking longer than usual. Your payment is safe — it will confirm automatically. You can close this and check Orders.'; } }
     }).catch(function(){});

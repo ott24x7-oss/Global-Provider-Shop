@@ -461,7 +461,14 @@ def api_pay_status():
     uid, _ = _user_from_request()
     if uid is None:
         return jsonify(ok=False), 401
-    return jsonify(ok=True, balance=(get_balance(uid) if uid else 0))
+    # A reservation is DELETED the instant a matching payment auto-verifies
+    # (payment.py -> release_pay_amount), whereas one that merely lapses is kept and
+    # flagged expired=1. So "no reservation" == confirmed. This is the reliable signal
+    # — it works even for admins (ADMIN_UNLIMITED_BALANCE) whose displayed balance
+    # never changes, so the old balance-only check never fired the success message.
+    res = db.get_reservation(uid)
+    return jsonify(ok=True, balance=(get_balance(uid) if uid else 0),
+                   confirmed=(res is None), expired=bool(res and res.get("expired")))
 
 
 @bp.route("/webapp/api/pay/qr/<int:mid>")
