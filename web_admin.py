@@ -644,20 +644,23 @@ def suppliers():
         if not (isinstance(praw, dict) and praw.get("ok")):
             err = (praw.get("message") or praw.get("error")) if isinstance(praw, dict) else "Could not fetch products"
     # Products already imported from this provider (local products linked via the marker)
+    # Provider currency + a per-product cost label for the tables (robust to odd field
+    # names / string prices, so nothing silently shows blank or floors to ₹1).
+    is_usd = supplier_client.is_usd_provider(conn["url"]) if conn else False
+    def _cost_disp(pp):
+        c, _f = supplier_client.cost_of(pp)
+        if c is None:
+            return None
+        return ("$%.2f" % c) if is_usd else ("₹%d" % int(round(c)))
+    for pp in (prods or []):
+        pp["_cost_disp"] = _cost_disp(pp)
     imported = []
     sm = _sm()
     live_by_id = {str(pp.get("id")): pp for pp in (prods or []) if pp.get("id") is not None}
     for row in q("SELECT id, name, emoji, price, active, stock_file FROM products WHERE stock_file LIKE ? ORDER BY active DESC, name", ("supplier:%",)):
         rid = supplier_client.parse_ref(row["stock_file"])
         pp = live_by_id.get(str(rid)) if rid is not None else None
-        their = None
-        if pp:
-            yp = pp.get("your_price")
-            if isinstance(yp, (int, float)):
-                their = "$%.2f" % yp
-            else:
-                ip = pp.get("price") if pp.get("price") is not None else pp.get("retail_price")
-                their = ("₹%s" % ip) if ip is not None else None
+        their = _cost_disp(pp) if pp else None
         imported.append({"id": row["id"], "name": row["name"], "emoji": row["emoji"] or "📦",
                          "price": row["price"], "active": row["active"], "rid": rid,
                          "stock": sm.get_stock_count(row["stock_file"]), "their": their, "listed": pp is not None})
@@ -707,20 +710,17 @@ def suppliers_import():
         rate = float(current_usd_to_inr() or 90.0)
     except Exception:
         rate = 90.0
+    is_usd = supplier_client.is_usd_provider(conn["url"])         # external panel → USD, own reseller API → INR
     created, updated = 0, 0
     for p in prods:
         rid = p.get("id")
         if rid is None or str(rid) not in sel:
             continue
         rid = str(rid).replace(":", "")
-        try:
-            if p.get("your_price") is not None:
-                cost_inr = float(p.get("your_price") or 0) * rate     # external provider: USD -> INR
-            else:                                                     # this bot's reseller API: already INR
-                cost_inr = float(p.get("price") if p.get("price") is not None else (p.get("retail_price") or 0))
-        except Exception:
-            cost_inr = 0.0
-        price = supplier_client.markup_price(cost_inr, markup)   # sell = cost(INR) + markup %
+        cost, _fld = supplier_client.cost_of(p)                   # robust: many field names + string/currency parse
+        cost = cost or 0.0
+        cost_inr = (cost * rate) if is_usd else cost              # USD → INR; INR providers already correct
+        price = supplier_client.markup_price(cost_inr, markup)    # sell = cost(INR) + markup %
         stk = p.get("stock")
         count = int(stk) if isinstance(stk, (int, float)) and stk >= 0 else 100
         sf = "supplier:%s:%d" % (rid, count)

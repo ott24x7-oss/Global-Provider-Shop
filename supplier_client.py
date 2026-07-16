@@ -12,10 +12,55 @@ A local product links to a remote one via its stock_file marker:
 """
 import base64
 import json
+import re
 import urllib.request
 import urllib.error
 
 TIMEOUT = 20
+
+# Provider price can arrive under many field names and as a string with a currency
+# symbol/commas. Try these in order and parse robustly so a missing/oddly-named field
+# doesn't silently become 0 (which floored every imported price to the ₹1 minimum).
+_PRICE_FIELDS = ("your_price", "your_cost", "cost", "price_usd", "usd_price", "usd",
+                 "sale_price", "wholesale_price", "reseller_price", "price",
+                 "retail_price", "retail", "amount")
+
+
+def _to_float(v):
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = re.sub(r"[^\d.\-]", "", str(v).replace(",", "").strip())   # strip $, ₹, USD, etc.
+    if s in ("", "-", ".", "-.", ".-"):
+        return None
+    try:
+        return float(s)
+    except Exception:
+        return None
+
+
+def cost_of(product):
+    """(amount, field_name) for a provider product's per-unit cost — trying common
+    field names and parsing string/currency values. (None, None) if nothing usable."""
+    if not isinstance(product, dict):
+        return None, None
+    for f in _PRICE_FIELDS:
+        if f in product:
+            val = _to_float(product.get(f))
+            if val is not None and val > 0:
+                return val, f
+    return None, None
+
+
+def is_usd_provider(url):
+    """True when the provider quotes prices in USD (an external panel), False when in INR
+    (this bot's own reseller API). Decided by the auto-detected endpoint prefix:
+    '/reseller/…' → INR; plain '/…' or '/api/…' → USD."""
+    base = (url or "").rstrip("/")
+    return _PREFIX_CACHE.get(base, "") != "reseller/"
 
 
 def decode_conn(code):

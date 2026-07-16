@@ -88,7 +88,7 @@
         <tr>
           <td><input type="checkbox" class="supsel" name="sel" value="{{ p.id }}"></td>
           <td><strong>{{ p.name_en or p.name or p.name_ar or 'Product' }}</strong></td>
-          <td>{% if p.your_price is not none %}${{ '%.2f'|format(p.your_price or 0) }}{% else %}&#8377;{{ p.price if p.price is not none else (p.retail_price or 0) }}{% endif %}</td>
+          <td>{{ p._cost_disp or '—' }}</td>
           <td>{% if p.is_manual or p.delivery_type == 'manual' %}<span class="badge badge-yellow">Manual</span>{% elif (p.stock or 0) > 0 %}<span class="badge badge-green">{{ p.stock }}</span>{% else %}<span class="badge badge-red">Out</span>{% endif %}</td>
         </tr>
         {% else %}
